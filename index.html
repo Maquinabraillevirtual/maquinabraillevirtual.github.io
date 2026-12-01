@@ -248,6 +248,9 @@ dialog input[type="text"]:focus-visible{outline:2px solid var(--accent);outline-
 .br-tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .br-field{width:100%;box-sizing:border-box;font:22px/1.5 var(--f-mono);background:var(--paper);color:var(--ink);border:1px solid var(--key-edge);border-radius:6px;padding:8px 10px;resize:vertical;white-space:pre;overflow:auto}
 .br-field:focus{outline:2.5px solid var(--accent);outline-offset:2px}
+/* Hoja en la línea braille (siempre activa salvo que se desactive con Alt + L): el campo es invisible y el foco se marca en la hoja */
+.br-reader.quiet{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);padding:0;border:0}
+.sheet-wrap.field-focus{outline:2.5px solid var(--accent);outline-offset:2px}
 /* Ver › Fondo oscuro y letras blancas: negro puro, texto blanco y realces en amarillo (para baja visión) */
 :root[data-contrast="hc"]{
   --bg:#000; --paper:#000; --ink:#fff; --muted:#e8e8e8; --line:#8f8f8f;
@@ -319,7 +322,7 @@ dialog input[type="text"]:focus-visible{outline:2px solid var(--accent);outline-
           <li role="separator"></li>
           <li role="none"><button role="menuitemcheckbox" tabindex="-1" data-cmd="contrast" aria-checked="false" aria-keyshortcuts="Control+Shift+C"><span class="chk" aria-hidden="true"></span>Fondo oscuro y letras blancas<span class="sc">Ctrl+Mayús+C</span></button></li>
           <li role="none"><button role="menuitemcheckbox" tabindex="-1" data-cmd="voice" aria-checked="false" aria-keyshortcuts="Control+Shift+V"><span class="chk" aria-hidden="true"></span>Voz de la aplicación<span class="sc">Ctrl+Mayús+V</span></button></li>
-          <li role="none"><button role="menuitemcheckbox" tabindex="-1" data-cmd="brRead" aria-checked="false" aria-keyshortcuts="Alt+L"><span class="chk" aria-hidden="true"></span>Modo línea braille<span class="sc">Alt+L</span></button></li>
+          <li role="none"><button role="menuitemcheckbox" tabindex="-1" data-cmd="brRead" aria-checked="true" aria-keyshortcuts="Alt+L"><span class="chk" aria-hidden="true">✓</span>Mostrar la hoja en la línea braille<span class="sc">Alt+L</span></button></li>
           <li role="none"><button role="menuitemcheckbox" tabindex="-1" data-cmd="brCells" aria-checked="false" aria-keyshortcuts="Alt+Shift+L"><span class="chk" aria-hidden="true"></span>Celdas exactas en la línea braille<span class="sc">Alt+Mayús+L</span></button></li>
           <li role="none"><button role="menuitemcheckbox" tabindex="-1" data-cmd="seqKeys" aria-checked="false"><span class="chk" aria-hidden="true"></span>Teclas en pantalla punto por punto</button></li>
           <li role="none" id="vibeItem" hidden><button role="menuitemcheckbox" tabindex="-1" data-cmd="vibe" aria-checked="true"><span class="chk" aria-hidden="true">✓</span>Vibración al escribir</button></li>
@@ -477,11 +480,12 @@ dialog input[type="text"]:focus-visible{outline:2px solid var(--accent);outline-
         <ul>
           <li>Para escribir con el teclado braille de la línea (por ejemplo, una Edge 40), elige en el lector de pantalla la tabla de entrada <b>Unicode braille</b>. En NVDA: menú de NVDA › Preferencias › Opciones › Braille › Tabla de entrada. Así cada pulsación llega como su celda braille y se escribe tal cual, en braille integral, estenografía o matemáticas.</li>
           <li>Con otra tabla de entrada (por ejemplo, español grado 1) la línea envía letras y no celdas, y la aplicación no las escribe.</li>
-          <li>Para <b>ver en la línea braille lo que escribes</b>, activa el <b>modo línea braille</b> con <b>Alt + L</b> (o Ver › Modo línea braille). La hoja se muestra en un campo de texto: la línea braille enseña la línea actual con su cursor y se actualiza con cada celda que escribes; puedes recorrer la hoja con las flechas o con las teclas de la línea. Se escribe igual que siempre. <b>Alt + L</b> o <b>Escape</b> salen del modo.</li>
-          <li>En el panel del modo hay dos botones. <b>Texto</b> (por defecto) muestra la tinta, que el lector pasa a braille con su tabla de salida habitual. <b>Celdas exactas</b> muestra las celdas tal como se escribieron (también las abreviaturas de estenografía y los signos matemáticos); para leerlas así, la tabla de salida del lector debe ser <b>español computarizado de 8 puntos</b>. <b>Alt + Mayúsculas + L</b> (o Ver › Celdas exactas en la línea braille) las activa o desactiva y dice cómo quedaron; al activar el modo con Alt + L también se dice cuál está en uso. Cada vez que se abre la aplicación empieza con Texto. Con celdas exactas, si NVDA lee el campo con la voz, nombra los caracteres de esa tabla («interrogación» por la celda 26, «número» por la 3456): para oír la palabra, usa F3 o F4.</li>
-          <li>En este modo los anuncios de la aplicación (cada letra, la palabra, la lectura con las flechas) no se envían al lector de pantalla, para que no tapen la línea del texto en la línea braille. Si quieres oírlos, activa la voz de la aplicación con <b>Control + Mayúsculas + V</b>. F4 y F8 sí se envían.</li>
-          <li>En este modo NVDA puede repetir las teclas F, D, S, J, K, L si escribes con el teclado de la computadora, porque la hoja se comporta como un campo de texto; escribiendo desde la línea braille no ocurre.</li>
-          <li>Lo que anuncia la aplicación (cada letra, la palabra al pulsar la barra espaciadora, la lectura con las flechas, F4 y F8) aparece en la línea como mensaje. Para que no desaparezca enseguida, en NVDA: Opciones › Braille › Mostrar mensajes: «Indefinidamente», o aumenta la duración de los mensajes.</li>
+          <li><b>No hace falta activar nada.</b> Puedes escribir con el teclado de la computadora (F, D, S, J, K, L) o con el teclado de la línea braille, indistintamente y sin cambiar de modo. La hoja se muestra siempre en la línea braille, con el cursor en el punto de escritura, y se actualiza con cada celda; puedes recorrerla con las flechas o con las teclas de la línea.</li>
+          <li>Al mismo tiempo, lo que anuncia la aplicación (cada letra, la palabra al pulsar la barra espaciadora, F4, F8) se envía al lector de pantalla, que lo dice con su voz; si además activas la voz de la aplicación (<b>Control + Mayúsculas + V</b>), también la oyes. Al recorrer la hoja con las flechas, la lectura la hace el propio lector de pantalla.</li>
+          <li><b>Texto o celdas exactas.</b> Por defecto la línea muestra la tinta, que el lector pasa a braille con su tabla de salida habitual. Con <b>Alt + Mayúsculas + L</b> (o Ver › Celdas exactas en la línea braille) la línea muestra las celdas tal como se escribieron (también las abreviaturas de estenografía y los signos matemáticos); para leerlas así, la tabla de salida del lector debe ser <b>español computarizado de 8 puntos</b>. Cada vez que se abre la aplicación empieza con Texto. Con celdas exactas, si NVDA lee con las flechas, nombra los caracteres de esa tabla («interrogación» por la celda 26, «número» por la 3456): para oír la palabra, usa F3 o F4.</li>
+          <li>Como la hoja se comporta como un campo de texto, NVDA puede decir las teclas F, D, S, J, K, L cuando escribes con el teclado de la computadora (escribiendo desde la línea braille no ocurre). Para evitarlo, en NVDA: Opciones › Teclado › Hablar caracteres escritos: «Desactivado» (o <b>NVDA + 2</b>).</li>
+          <li>Si no usas línea braille y prefieres la hoja de antes, desactiva Ver › Mostrar la hoja en la línea braille (<b>Alt + L</b>). La aplicación recuerda la elección.</li>
+          <li>NVDA también muestra en la línea, como mensaje breve, lo que anuncia la aplicación, y mientras dura tapa la línea del texto. Si prefieres que la línea muestre siempre la hoja y que los anuncios sólo se oigan, en NVDA: Opciones › Braille › Mostrar mensajes: «Desactivado». Si prefieres leerlos en braille, deja «Usar tiempo de espera» y ajusta la duración.</li>
         </ul>
         <h4>En el celular o la tableta (VoiceOver, TalkBack)</h4>
         <ul>
@@ -508,7 +512,7 @@ dialog input[type="text"]:focus-visible{outline:2px solid var(--accent);outline-
           <li><b>Mayúsculas + flechas:</b> seleccionar · <b>Control + A:</b> seleccionar todo</li>
           <li><b>Control + X / C / V:</b> cortar, copiar y pegar · <b>Escape:</b> cancelar la selección</li>
           <li><b>Control + Mayúsculas + 1, 2, 3 o 4:</b> braille integral, estenografía, matemáticas o química</li>
-          <li><b>Control + Más / Menos / 0:</b> aumentar, reducir o restablecer el zoom · <b>Control + Mayúsculas + C:</b> fondo oscuro · <b>Control + Mayúsculas + V:</b> voz de la aplicación · <b>Alt + L:</b> modo línea braille · <b>Alt + Mayúsculas + L:</b> celdas exactas sí o no</li>
+          <li><b>Control + Más / Menos / 0:</b> aumentar, reducir o restablecer el zoom · <b>Control + Mayúsculas + C:</b> fondo oscuro · <b>Control + Mayúsculas + V:</b> voz de la aplicación · <b>Alt + L:</b> mostrar la hoja en la línea braille sí o no · <b>Alt + Mayúsculas + L:</b> celdas exactas sí o no</li>
           <li><b>F7:</b> siguiente problema de escritura · <b>Mayúsculas + F7:</b> problema anterior</li>
           <li><b>Control + B:</b> buscar · <b>F9:</b> buscar siguiente · <b>Mayúsculas + F9:</b> buscar anterior · <b>Control + I:</b> ir a la hoja</li>
           <li><b>Control + U:</b> nueva hoja (pregunta antes de borrar) · <b>Control + R:</b> cerrar el trabajo · <b>Control + G:</b> guardar · <b>Control + Mayúsculas + G:</b> guardar como · <b>Control + O:</b> abrir</li>
@@ -2083,18 +2087,9 @@ dialog input[type="text"]:focus-visible{outline:2px solid var(--accent);outline-
     <div class="focus-hint" id="focusHint" hidden>Haz clic aquí para activar el teclado</div>
   </div>
 
-  <section class="br-reader" id="brReader" hidden aria-labelledby="brReaderT">
-    <div class="br-head"><h2 id="brReaderT">Modo línea braille</h2>
-      <div class="br-tools">
-        <div class="seg" role="group" aria-label="Mostrar en la línea braille">
-          <button id="brModeText" aria-pressed="true">Texto</button>
-          <button id="brModeCells" aria-pressed="false">Celdas exactas</button>
-        </div>
-        <button class="btn" id="brBack">Salir del modo línea braille <kbd>Alt+L</kbd></button>
-      </div>
-    </div>
-    <textarea id="brField" class="br-field" readonly rows="8" spellcheck="false" autocomplete="off" aria-label="Hoja, modo línea braille" aria-describedby="brFieldHelp"></textarea>
-    <p class="sr" id="brFieldHelp">Escribe como siempre; la línea braille muestra la línea actual y se actualiza con cada celda. Alt más L o Escape salen de este modo.</p>
+  <section class="br-reader quiet" id="brReader" aria-label="Hoja braille">
+    <textarea id="brField" class="br-field" readonly rows="8" spellcheck="false" autocomplete="off" aria-label="Hoja braille" aria-describedby="brFieldHelp"></textarea>
+    <p class="sr" id="brFieldHelp">Escribe con F, D, S, J, K, L o con el teclado de la línea braille. Para la ayuda, pulsa F1.</p>
   </section>
 
   <div class="status" aria-live="off">
@@ -4188,7 +4183,7 @@ function dotCode(e){ if (e.code in KEYBITS) return e.code; const k=(e.key||'').t
 let lastBrailleKey = 0;
 function brailleCell(ch){ if (!ch || ch.length!==1) return null; const c = ch.charCodeAt(0); return (c>=0x2800 && c<=0x28FF) ? (c-0x2800) & 63 : null; }
 function typeBrailleCell(c){
-  if (document.activeElement!==$('sheet')) $('sheet').focus({preventScroll:true});
+  focusWrite();
   if (lineFull()){ held.space=false; jam(); if (c===0) pressAct('space'); else putCell(c); return; }
   if (c===0){ held.space=false; play('spaceDown'); play('spaceUp', .08); pressAct('space'); return; }
   play('press'); play('release', .06); putCell(c);
@@ -4210,10 +4205,6 @@ window.addEventListener('keydown', e=>{
   const brKey = (e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey && e.code==='KeyL') || ((e.ctrlKey||e.metaKey) && e.shiftKey && !e.altKey && e.code==='KeyL');
   if (brKey){ e.preventDefault(); closeMenus(); toggleBrailleMode(); return; }
   if (e.altKey && e.shiftKey && !e.ctrlKey && !e.metaKey && e.code==='KeyL'){ e.preventDefault(); closeMenus(); toggleBrCells(); return; }
-  if (e.target && e.target.closest && e.target.closest('#brReader')){
-    if (e.key==='Escape' && !hasSel()){ e.preventDefault(); toggleBrailleMode(false); return; }
-    if (e.target.id!=='brField') return;                                        // botones del panel: teclado normal
-  }
   if (e.target && e.target.closest && e.target.closest('dialog')) return;          // los diálogos usan su teclado normal
   if (e.altKey && !e.ctrlKey && !e.metaKey && ACCEL[e.code]){ e.preventDefault(); openMenu($(ACCEL[e.code]), 'first'); return; }
   if (e.key==='F10' && !e.shiftKey){ e.preventDefault(); closeMenus(); focusTop($('mbFile')); return; }
@@ -4243,7 +4234,8 @@ window.addEventListener('keydown', e=>{
   const NAV = {ArrowRight:1,ArrowLeft:1,ArrowUp:1,ArrowDown:1,Home:1,End:1};
   if (NAV[e.key] && !(e.target && /^(SELECT|INPUT|BUTTON)$/.test(e.target.tagName))){
     e.preventDefault();
-    if (e.shiftKey) extendSel(e); else { clearSel(); navMove(e); }
+    navQuiet = brLive;
+    try{ if (e.shiftKey) extendSel(e); else { clearSel(); navMove(e); } } finally { navQuiet = false; }
     return;
   }
   if (e.key==='Escape' && hasSel()){ e.preventDefault(); clearSel(); renderSheet(); say('Selección cancelada'); return; }
@@ -4252,7 +4244,7 @@ window.addEventListener('keydown', e=>{
   const bcell = brailleCell(e.key);
   if (bcell!==null){ e.preventDefault(); physKeyboard(); lastBrailleKey = performance.now(); typeBrailleCell(bcell); return; }
   const dc = dotCode(e);
-  if (dc){ e.preventDefault(); physKeyboard(); if (document.activeElement!==$('sheet')) $('sheet').focus({preventScroll:true});
+  if (dc){ e.preventDefault(); physKeyboard(); focusWrite();
     if (e.repeat) return; if (!physDown.size && !touchDown.size){ if (lineFull()) jam(); else play('press'); } physDown.add(dc); chord |= KEYBITS[dc]; liveUpdate(); return; }
   if (e.code==='Space'){ e.preventDefault(); if (e.repeat || chord) return; if (lineFull()){ held.space=false; jam(); } else { held.space=true; play('spaceDown'); } pressAct('space'); return; }
   if (e.key==='Enter'){ e.preventDefault(); if (e.repeat) return; pressAct('enter'); return; }
@@ -4354,7 +4346,7 @@ function commitLatch(){
   putCell(c); return true;
 }
 function seqTap(k){
-  if (document.activeElement!==$('sheet') && !document.activeElement.closest('#keys')) $('sheet').focus({preventScroll:true});
+  if (document.activeElement!==writeEl() && !document.activeElement.closest('#keys')) focusWrite();
   if (k.dataset.bit){ toggleDot(+k.dataset.bit); return; }
   const act = k.dataset.act;
   if (act==='mark'){ if (!commitLatch()) say('No hay puntos marcados'); return; }
@@ -4603,9 +4595,10 @@ function renderSheet(){
 
 /* Se vacía y se vuelve a llenar para que el lector repita también textos iguales (por ejemplo, dos «a» seguidas) */
 let annTimer = null;
-/* En el modo línea braille los anuncios de escritura y lectura no van al lector de pantalla: NVDA los mostraría en la
-   línea braille como mensajes y taparían la línea del texto. Sólo pasan los importantes (force). La voz de la aplicación sigue. */
-function announce(t, force){ if (brLive && !force) return; const a=$('announce'); clearTimeout(annTimer); a.textContent=''; annTimer=setTimeout(()=>{ a.textContent=t; }, 40); }
+/* Los anuncios van siempre al lector de pantalla (y a la voz de la aplicación si está activa). Sólo los de las flechas se
+   omiten cuando la hoja está en la línea braille: ahí el lector lee el campo por sí mismo y se oirían dos veces. */
+let navQuiet = false;
+function announce(t, force){ if (navQuiet && !force) return; const a=$('announce'); clearTimeout(annTimer); a.textContent=''; annTimer=setTimeout(()=>{ a.textContent=t; }, 40); }
 function setView(v){
   view = v; syncViewMenu();
   announce(v==='ink' ? 'Vista en tinta' : 'Vista braille');
@@ -4614,7 +4607,7 @@ function setView(v){
 
 /* ---------- Controles ---------- */
 /* Tras usar cualquier control, el foco vuelve a la hoja para seguir escribiendo */
-function backToSheet(){ setTimeout(()=>{ try{ $('sheet').focus({preventScroll:true}); }catch(e){} }, 0); }
+function backToSheet(){ setTimeout(()=>{ try{ focusWrite(); }catch(e){} }, 0); }
 function blurAfter(el, fn){ el.addEventListener('click', e=>{ fn(e); backToSheet(); }); }
 document.querySelectorAll('.opts select, .opts input:not([type=range])').forEach(el=>el.addEventListener('change', backToSheet));   // el volumen se ajusta paso a paso: el foco se queda en él
 $('optTr').addEventListener('change', e=>{ showTr=e.target.checked; e.target.blur(); render(); save(); });
@@ -4622,7 +4615,7 @@ $('optEmpty').addEventListener('change', e=>{ showEmpty=e.target.checked; e.targ
 $('optSound').addEventListener('change', e=>{ sound=e.target.checked; e.target.blur(); if (sound) play('press'); save(); });
 $('vol').addEventListener('input', e=>{ setVolume(+e.target.value/100); });
 $('vol').addEventListener('change', e=>{ play('press'); save(); });
-$('vol').addEventListener('keydown', e=>{ if (e.key==='Escape' || e.key==='Enter'){ e.preventDefault(); $('sheet').focus({preventScroll:true}); } });
+$('vol').addEventListener('keydown', e=>{ if (e.key==='Escape' || e.key==='Enter'){ e.preventDefault(); focusWrite(); } });
 $('optVoice').addEventListener('change', e=>{ voice=e.target.checked; e.target.blur(); syncVoiceUI(); if(voice) say('voz activada'); save(); });
 /* Voz de la aplicación (síntesis del navegador, sin lector de pantalla): casilla «Voz», Ver › Voz de la aplicación o Control + Mayúsculas + V */
 function syncVoiceUI(){
@@ -6261,17 +6254,22 @@ function setGrade(g){
   grade = g; syncGradeUI(); render(); save();
   sayRaw(Gname+' activada.'+(blank ? ' Se dejó una línea en blanco.' : '')+' Escribe en la línea '+L.length+'.');
 }
-/* Modo línea braille (Alt + L; también Control + Mayúsculas + L donde esté libre).
-   La hoja normal es una zona de escritura («aplicación») y el lector de pantalla no muestra su contenido en la línea braille.
-   En este modo la hoja se refleja en un campo de texto real (de sólo lectura) que recibe el foco: el lector lo muestra
-   en la línea braille con su cursor y lo actualiza con cada celda. Se escribe igual que siempre.
+/* Hoja en la línea braille (activa por defecto; Alt + L o Control + Mayúsculas + L la desactivan o activan).
+   La hoja visible es una zona de escritura («aplicación») y el lector de pantalla no muestra su contenido en la línea braille.
+   Por eso la hoja se refleja en un campo de texto real, de sólo lectura e invisible, que tiene el foco: el lector lo muestra
+   en la línea braille con su cursor y lo actualiza con cada celda. Se escribe con el teclado de la computadora o con el de la
+   línea braille, indistintamente, sin activar nada.
    Dos formas de mostrarla:
    - Texto (por defecto): la tinta de cada línea; el lector la pasa a braille con su tabla de salida habitual.
    - Celdas exactas: cada celda con su carácter de la tabla ANSI española (la de los archivos .ban). Con la tabla de salida
      «español computarizado de 8 puntos» la línea braille muestra exactamente las celdas escritas. */
-var brLive = false, brMode = 'text';
+var brLive = true, brMode = 'text';
+try{ if (localStorage.getItem(STORE+'-brfield')==='0') brLive = false; }catch(e){}
 try{ localStorage.removeItem(STORE+'-brmode'); }catch(e){}   // al abrir, siempre texto en tinta: las celdas exactas se activan cada vez
 const brPlain = s => s.replace(/[⁄∕]/g,'/').replace(/−/g,'-').replace(/\u00a0/g,' ');
+/* Dónde se escribe: el campo (hoja en la línea braille) o la hoja. Sólo se mueve el foco si no está ya ahí. */
+function writeEl(){ return brLive ? $('brField') : $('sheet'); }
+function focusWrite(){ const t = writeEl(); if (document.activeElement!==t) t.focus({preventScroll:true}); if (brLive) syncBrField(); }
 function syncBrField(){
   if (!brLive) return;
   syncField();
@@ -6281,32 +6279,29 @@ function syncBrField(){
   let pos = 0; for (let k=0;k<li;k++) pos += lines[k].length + 1; pos += Math.min(col, (lines[li]||'').length);
   const f = $('brField'), v = lines.join('\n');
   if (f.value !== v) f.value = v;
-  try{ f.setSelectionRange(pos, pos); }catch(e){}
-  $('brModeText').setAttribute('aria-pressed', brMode==='text'); $('brModeCells').setAttribute('aria-pressed', brMode==='cells');
+  try{ if (f.selectionStart!==pos || f.selectionEnd!==pos) f.setSelectionRange(pos, pos); }catch(e){}
+}
+function syncBrUI(){
+  const mi = document.querySelector('[data-cmd="brRead"]');
+  if (mi){ mi.setAttribute('aria-checked', brLive); mi.querySelector('.chk').textContent = brLive ? '✓' : ''; }
 }
 function toggleBrailleMode(on){
   on = on===undefined ? !brLive : on;
-  if (on===brLive){ if (on) $('brField').focus(); return; }
-  brLive = on; clearExample();
-  $('brReader').hidden = !on;
-  const mi = document.querySelector('[data-cmd="brRead"]');
-  if (mi){ mi.setAttribute('aria-checked', on); mi.querySelector('.chk').textContent = on ? '✓' : ''; }
-  if (on){ syncBrField(); $('brField').focus({preventScroll:true}); syncBrField(); say('Modo línea braille activado, '+(brMode==='cells' ? 'con celdas exactas' : 'con texto en tinta'), true); }
-  else { $('sheet').focus({preventScroll:true}); say('Modo línea braille desactivado', true); }
+  if (on===brLive){ focusWrite(); return; }
+  brLive = on; syncBrUI();
+  try{ if (on) localStorage.removeItem(STORE+'-brfield'); else localStorage.setItem(STORE+'-brfield','0'); }catch(e){}
+  focusWrite();
+  say(on ? 'Hoja en la línea braille activada'+(brMode==='cells' ? ', con celdas exactas' : '') : 'Hoja en la línea braille desactivada', true);
 }
-/* Mientras el modo está activo, todo lo que daría el foco a la hoja lo da al campo */
-$('sheet').addEventListener('focus', ()=>{ if (brLive) setTimeout(()=>{ $('brField').focus({preventScroll:true}); syncBrField(); }, 0); });
-$('brField').addEventListener('focus', ()=>{ $('focusHint').hidden = true; });
-function setBrMode(m){
-  brMode = m;
-  syncBrField(); syncBrCellsUI();
-  announce(m==='text' ? 'Celdas exactas desactivadas: texto en tinta' : 'Celdas exactas activadas. Requiere la tabla de salida español computarizado de 8 puntos', true);
-}
+/* Mientras está activa, todo lo que daría el foco a la hoja lo da al campo */
+$('sheet').addEventListener('focus', ()=>{ if (brLive) setTimeout(()=>{ if (brLive) focusWrite(); }, 0); });
+$('brField').addEventListener('blur', ()=>{ $('sheet').parentNode.classList.remove('field-focus'); });
+$('brField').addEventListener('focus', ()=>{ $('focusHint').hidden = true; $('sheet').parentNode.classList.add('field-focus'); });
 /* Alt + Mayúsculas + L: celdas exactas sí o no, con aviso */
 function toggleBrCells(){
   brMode = brMode==='cells' ? 'text' : 'cells';
   syncBrField(); syncBrCellsUI();
-  const extra = brLive ? '' : '. Se aplica en el modo línea braille, Alt + L';
+  const extra = brLive ? '' : '. Se aplica con la hoja en la línea braille, Alt + L';
   say(brMode==='cells' ? 'Celdas exactas activadas: la línea braille muestra las celdas tal como se escribieron. Requiere la tabla de salida español computarizado de 8 puntos'+extra
                        : 'Celdas exactas desactivadas: la línea braille muestra el texto en tinta'+extra, true);
 }
@@ -6314,10 +6309,7 @@ function syncBrCellsUI(){
   const mi = document.querySelector('[data-cmd="brCells"]');
   if (mi){ mi.setAttribute('aria-checked', brMode==='cells'); mi.querySelector('.chk').textContent = brMode==='cells' ? '✓' : ''; }
 }
-$('brModeText').addEventListener('click', ()=>{ setBrMode('text'); $('brField').focus(); syncBrField(); });
-$('brModeCells').addEventListener('click', ()=>{ setBrMode('cells'); $('brField').focus(); syncBrField(); });
-$('brBack').addEventListener('click', ()=>toggleBrailleMode(false));
-syncBrCellsUI();
+syncBrCellsUI(); syncBrUI();
 /* Salir: el navegador sólo deja cerrar pestañas abiertas por un script; si no se cierra, se muestra la pantalla de salida */
 let exitAfterSave = false, leaving = false;
 window.addEventListener('beforeunload', e=>{ if (!leaving && isDirty()){ e.preventDefault(); e.returnValue = ''; } });
@@ -6346,7 +6338,7 @@ function leaveApp(){
     $('exitT').focus();
   }, 150);
 }
-$('exitBack').addEventListener('click', ()=>{ doc.discarded = false; save(); $('exitScreen').hidden = true; document.querySelector('.app').hidden = false; render(); $('sheet').focus({preventScroll:true}); say('Máquina Braille Virtual'); });
+$('exitBack').addEventListener('click', ()=>{ doc.discarded = false; save(); $('exitScreen').hidden = true; document.querySelector('.app').hidden = false; render(); focusWrite(); say('Máquina Braille Virtual'); });
 /* Ayuda: un diálogo con secciones; cada opción del menú abre en su sección y el foco va a su título */
 function openHelp(id){
   const d = $('dlgHelp'); if (!d.open) openDialog(d); else closeMenus();
@@ -6355,8 +6347,8 @@ function openHelp(id){
 $('dlgHelp').addEventListener('close', ()=>backToSheet());
 function runCmd(cmd){
   closeMenus();
-  const opensDialog = cmd==='expDocx' || cmd==='new' || cmd==='size' || cmd==='exit' || cmd==='open' || cmd==='save' || cmd==='saveAs' || cmd==='brRead' || cmd.startsWith('help');
-  if (!opensDialog){ try{ $('sheet').focus({preventScroll:true}); }catch(e){} }
+  const opensDialog = cmd==='expDocx' || cmd==='new' || cmd==='size' || cmd==='exit' || cmd==='open' || cmd==='save' || cmd==='saveAs' || cmd.startsWith('help');
+  if (!opensDialog){ try{ focusWrite(); }catch(e){} }
   COMMANDS[cmd]();
   if (!opensDialog) backToSheet();
 }
@@ -6369,7 +6361,7 @@ TOPS.forEach((top, i)=>{
     else if (k==='ArrowUp'){ e.preventDefault(); openMenu(top, 'last'); }
     else if (k==='Home'){ e.preventDefault(); focusTop(TOPS[0]); }
     else if (k==='End'){ e.preventDefault(); focusTop(TOPS[TOPS.length-1]); }
-    else if (k==='Escape'){ e.preventDefault(); closeMenus(); $('sheet').focus({preventScroll:true}); }
+    else if (k==='Escape'){ e.preventDefault(); closeMenus(); focusWrite(); }
   });
   const menu = menuOf(top);
   menu.addEventListener('keydown', e=>{
@@ -6380,7 +6372,7 @@ TOPS.forEach((top, i)=>{
     else if (k==='End'){ e.preventDefault(); items[items.length-1].focus(); }
     else if (k==='ArrowRight' || k==='ArrowLeft'){ e.preventDefault(); openMenu(TOPS[(i + (k==='ArrowRight'?1:-1) + TOPS.length) % TOPS.length], 'first'); }
     else if (k==='Escape'){ e.preventDefault(); e.stopPropagation(); closeMenus(); focusTop(top); }
-    else if (k==='Tab'){ e.preventDefault(); closeMenus(); $('sheet').focus({preventScroll:true}); }
+    else if (k==='Tab'){ e.preventDefault(); closeMenus(); focusWrite(); }
     else if (k==='Enter' || k===' '){ e.preventDefault(); const it = items[at]; if (it) runCmd(it.dataset.cmd); }
     else if (k.length===1 && /\S/.test(k) && !e.ctrlKey && !e.altKey && !e.metaKey){      // primera letra salta a la opción
       e.preventDefault(); const L = k.toLowerCase();
@@ -6391,8 +6383,8 @@ TOPS.forEach((top, i)=>{
 });
 document.addEventListener('pointerdown', e=>{ if (!e.target.closest('#menubar')) closeMenus(); }, true);
 $('menubar').addEventListener('focusout', e=>{ if (!$('menubar').contains(e.relatedTarget)) setTimeout(()=>{ if (!$('menubar').contains(document.activeElement)) closeMenus(); }, 0); });
-$('sheet').addEventListener('mousedown', e=>{ e.preventDefault(); $('sheet').focus({preventScroll:true}); });
-$('focusHint').addEventListener('click', ()=>{ $('sheet').focus({preventScroll:true}); $('focusHint').hidden=true; });
+$('sheet').addEventListener('mousedown', e=>{ e.preventDefault(); focusWrite(); });
+$('focusHint').addEventListener('click', ()=>{ focusWrite(); $('focusHint').hidden=true; });
 
 /* ---------- Inicio ---------- */
 load();
@@ -6428,7 +6420,7 @@ audio();
 /* Foco automático: la hoja queda lista para escribir al entrar */
 function grabFocus(){
   try{ window.focus(); }catch(e){}
-  try{ if (document.activeElement!==$('sheet')) $('sheet').focus({preventScroll:true}); }catch(e){}
+  try{ focusWrite(); }catch(e){}
 }
 grabFocus();
 requestAnimationFrame(grabFocus);
