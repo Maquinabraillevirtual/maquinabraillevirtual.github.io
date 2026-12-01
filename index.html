@@ -4246,6 +4246,10 @@ window.addEventListener('keydown', e=>{
   const dc = dotCode(e);
   if (dc){ e.preventDefault(); physKeyboard(); focusWrite();
     if (e.repeat) return; if (!physDown.size && !touchDown.size){ if (lineFull()) jam(); else play('press'); } physDown.add(dc); chord |= KEYBITS[dc]; liveUpdate(); return; }
+  /* Barra, Enter, Retroceso y Suprimir del teclado de la computadora: en un campo de texto NVDA recibe además el carácter
+     escrito y corta la voz justo después; el anuncio (la palabra, «vuelta a la línea»…) se envía un poco más tarde para que
+     no quede cortado. Desde la línea braille no ocurre. */
+  if (e.code==='Space' || e.key==='Enter' || e.key==='Backspace' || e.key==='Delete') kbEditAt = performance.now();
   if (e.code==='Space'){ e.preventDefault(); if (e.repeat || chord) return; if (lineFull()){ held.space=false; jam(); } else { held.space=true; play('spaceDown'); } pressAct('space'); return; }
   if (e.key==='Enter'){ e.preventDefault(); if (e.repeat) return; pressAct('enter'); return; }
   if (e.key==='Delete'){ e.preventDefault(); play('backDown'); play('backUp',.09); clearExample(); if (hasSel()) deleteSelection(true); else editDelete(); return; }
@@ -4597,8 +4601,10 @@ function renderSheet(){
 let annTimer = null;
 /* Los anuncios van siempre al lector de pantalla (y a la voz de la aplicación si está activa). Sólo los de las flechas se
    omiten cuando la hoja está en la línea braille: ahí el lector lee el campo por sí mismo y se oirían dos veces. */
-let navQuiet = false;
-function announce(t, force){ if (navQuiet && !force) return; const a=$('announce'); clearTimeout(annTimer); a.textContent=''; annTimer=setTimeout(()=>{ a.textContent=t; }, 40); }
+let navQuiet = false, kbEditAt = -1e9;
+function announce(t, force){ if (navQuiet && !force) return; const a=$('announce'); clearTimeout(annTimer); a.textContent='';
+  const late = brLive && performance.now() - kbEditAt < 60;
+  annTimer=setTimeout(()=>{ a.textContent=t; }, late ? 300 : 40); }
 function setView(v){
   view = v; syncViewMenu();
   announce(v==='ink' ? 'Vista en tinta' : 'Vista braille');
