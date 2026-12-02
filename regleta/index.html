@@ -518,7 +518,11 @@ const plain = t => String(t).replace(/\u0002/g, '. ');
 /* con tilde, para que ninguna voz lea «be» o «cu» como en inglés */
 const LNAME = {a:'a',b:'bé',c:'cé',d:'dé',e:'e',f:'efe',g:'gé',h:'hache',i:'i',j:'jota',k:'ka',l:'ele',m:'eme',n:'ene','ñ':'eñe',o:'o',p:'pé',q:'cú',r:'erre',s:'ese',t:'té',u:'u',v:'uve',w:'uve doble',x:'equis',y:'ye',z:'zeta',
   'á':'a con tilde','é':'e con tilde','í':'i con tilde','ó':'o con tilde','ú':'u con tilde','ü':'u con diéresis'};
-const spell = w => [...w].map(ch=>{ const l = ch.toLowerCase(); const n = LNAME[l] || ch; return ch!==l ? n+' mayúscula' : n; }).join(LSEP);   /* cada letra se dice aparte (ver speak) */
+/* las voces de Google leen «bé» como «b con tilde»: con ellas los nombres van sin tilde (al decirse cada letra aparte, no hace falta) */
+const LPLAIN = {'bé':'be','cé':'ce','dé':'de','gé':'ge','pé':'pe','cú':'cu','té':'te'};
+let testVoice = null;   /* la voz que se está probando en Ver › Voz y velocidad */
+const plainVoice = () => { const v = testVoice || (voice ? esVoice : null); return !!(v && /google/i.test(v.name)); };
+const spell = w => [...w].map(ch=>{ const l = ch.toLowerCase(); let n = LNAME[l] || ch; if (plainVoice() && LPLAIN[n]) n = LPLAIN[n]; return ch!==l ? n+' mayúscula' : n; }).join(LSEP);   /* cada letra se dice aparte (ver speak) */
 /* serie del abecedario: todas las letras seguidas (abc) o, si es más larga, casi todas: así se deletrea también
    el abecedario con un error (abcdfgh) y el profesor oye qué letra falta o está mal */
 function isAbcRun(w){ const l = [...w.toLowerCase()]; if (l.length<3) return false; let ok = 0;
@@ -1012,7 +1016,8 @@ function fillVoices(){
 }
 $('vTest').addEventListener('click', ()=>{
   try{ const v = speechSynthesis.getVoices().find(v=>v.name===$('vSel').value); speechSynthesis.cancel();
-    sayable('abcdefghij uv. Hola, me llamo Ana.').split(LSEP).forEach(t=>{ const u = new SpeechSynthesisUtterance(t.trim());
+    testVoice = v || null; const txt = sayable('abcdefghij pq uv. Hola, me llamo Ana.'); testVoice = null;
+    txt.split(LSEP).forEach(t=>{ const u = new SpeechSynthesisUtterance(t.trim());
       if (v){ u.voice = v; u.lang = v.lang; } else u.lang = 'es-ES'; u.rate = +$('vRate').value || 1; speechSynthesis.speak(u); }); }catch(e){ flash('Este navegador no tiene voz', true); }
 });
 $('dlgVoice').addEventListener('close', ()=>{
