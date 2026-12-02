@@ -355,7 +355,7 @@ dialog select{font:inherit;font-size:15px;color:var(--ink);background:var(--bg);
       <li><b>Menús:</b> <kbd>F10</kbd> o <kbd>Alt</kbd> con la letra subrayada (<kbd>Alt</kbd> + <kbd>A</kbd> Archivo, <kbd>E</kbd> Edición, <kbd>V</kbd> Ver, <kbd>H</kbd> Hoja, <kbd>Y</kbd> Ayuda) abren la barra de menús; se recorre con las flechas, <kbd>Enter</kbd> elige y <kbd>Escape</kbd> vuelve a la regleta.</li>
       <li><b>Baja visión:</b> Ver › Fondo oscuro y letras blancas (<kbd>Control</kbd> + <kbd>Mayúsculas</kbd> + <kbd>C</kbd>) y el zoom (<kbd>Control</kbd> + <kbd>Más</kbd>, <kbd>Control</kbd> + <kbd>Menos</kbd>, <kbd>Control</kbd> + <kbd>0</kbd>). Con zoom, las ventanillas se agrandan y el renglón se recorre a los lados.</li>
       <li><b>Celular o tableta:</b> abajo aparece la <b>ventanilla grande</b>, con los seis puntos grandes de la ventanilla actual: se tocan para marcarlos o quitarlos. Al pulsar <b>Siguiente</b> se dice la letra que quedó escrita, y al dejar un espacio, la palabra completa; <b>Anterior</b> dice la letra a la que se llega. Debajo de la ventanilla están las barras <b>Letras</b> y <b>Palabras</b>: pon el dedo en una de ellas y deslízalo <b>hacia arriba</b> para avanzar o <b>hacia abajo</b> para retroceder. El gesto es el mismo con VoiceOver (iPhone, iPad), con TalkBack (Android) y sin lector de pantalla. Los botones <b>Siguiente</b> y <b>Anterior</b> mueven la ventanilla (en la regleta común, la siguiente queda a la izquierda, como con el punzón). En la computadora se activa en Ver › Ventanilla grande.</li>
-      <li><b>Leer en voz alta:</b> <b>Leer renglón</b> (<kbd>F7</kbd>) lee el renglón donde está la ventanilla actual y <b>Leer hoja</b> (<kbd>F8</kbd>) lee toda la hoja, renglón por renglón, tal como se leerá con los dedos. Un signo que no se reconoce se lee como «puntos» con sus números. Para detener la lectura, otra vez <kbd>F8</kbd>, <kbd>Escape</kbd> o el botón <b>Detener lectura</b>. Si usas TalkBack o VoiceOver en el celular o la tableta, apaga Ver › Voz de la aplicación: así las dos voces no se encimen y el texto lo lee tu lector de pantalla.</li>
+      <li><b>Leer en voz alta:</b> <b>Leer renglón</b> (<kbd>F7</kbd>) lee el renglón donde está la ventanilla actual y <b>Leer hoja</b> (<kbd>F8</kbd>) lee toda la hoja, renglón por renglón, tal como se leerá con los dedos. Un signo que no se reconoce se lee como «puntos» con sus números. Si se escribió el abecedario (por ejemplo «abcdefg» o «a b c d»), o un grupo de letras sin vocales, se dice el nombre de cada letra: «a, be, ce, de…». Para detener la lectura, otra vez <kbd>F8</kbd>, <kbd>Escape</kbd> o el botón <b>Detener lectura</b>. Si usas TalkBack o VoiceOver en el celular o la tableta, apaga Ver › Voz de la aplicación: así las dos voces no se encimen y el texto lo lee tu lector de pantalla.</li>
       <li><b>Sonido:</b> cada punto suena como el punzón: un clic seco al marcarlo y uno más suave al quitarlo. Se apaga en Ver › Sonido al marcar los puntos. En iPhone y iPad con un sistema anterior a iOS 17, si el interruptor de silencio está activado, el clic no se oye.</li>
       <li><b>Teclado:</b> con la regleta seleccionada, las teclas <kbd>1</kbd> a <kbd>6</kbd> marcan o quitan los puntos de la ventanilla actual; las flechas mueven la ventanilla; <kbd>Retroceso</kbd> borra la ventanilla; <kbd>Control</kbd> + <kbd>Z</kbd> deshace.</li>
       <li><b>Con NVDA u otro lector de pantalla en la computadora:</b> al abrir la regleta, el foco ya está en la primera ventanilla del renglón 1, lista para escribir. Al moverte se dice el renglón (cuando cambia), la celda y lo que tiene escrito, por ejemplo «Celda 3: a» o «Celda 4: vacía». <kbd>P</kbd> repite dónde estás, y <kbd>Alt</kbd> + <kbd>R</kbd> te devuelve a la regleta desde los menús o los botones. También se llega con la tecla <kbd>H</kbd> de NVDA: el título es «Regleta para escribir».</li>
@@ -492,7 +492,26 @@ function speakLine(r){
   const items = translateLine(cells.slice(0,e));
   const t = items.map((it,i)=> it.unk ? ' (puntos '+dotsList(cells[i])+') ' : SAYPUN[it.t] ? ' '+SAYPUN[it.t]+' ' : it.t).join('')
     .replace(/ +/g,' ').replace(/ ([,.;:?!])/g,'$1').trim();
-  return t;
+  return sayable(t);
+}
+/* ---------- El abecedario y las letras sueltas se deletrean ----------
+   La voz no sabe leer «abcdefg»: cuando lo escrito es una serie del abecedario (abc, lmnñ…), un grupo sin vocales (bcd, xyz)
+   o un renglón de letras sueltas (a b c d…), se dice el nombre de cada letra: «a, be, ce, de…». */
+const ABC = 'abcdefghijklmnñopqrstuvwxyz';
+const LNAME = {a:'a',b:'be',c:'ce',d:'de',e:'e',f:'efe',g:'ge',h:'hache',i:'i',j:'jota',k:'ka',l:'ele',m:'eme',n:'ene','ñ':'eñe',o:'o',p:'pe',q:'cu',r:'erre',s:'ese',t:'te',u:'u',v:'uve',w:'uve doble',x:'equis',y:'ye',z:'zeta',
+  'á':'a con tilde','é':'e con tilde','í':'i con tilde','ó':'o con tilde','ú':'u con tilde','ü':'u con diéresis'};
+const spell = w => [...w].map(ch=>{ const l = ch.toLowerCase(); const n = LNAME[l] || ch; return ch!==l ? n+' mayúscula' : n; }).join(', ');
+/* serie del abecedario: todas las letras seguidas (abc) o, si es más larga, casi todas: así se deletrea también
+   el abecedario con un error (abcdfgh) y el profesor oye qué letra falta o está mal */
+function isAbcRun(w){ const l = [...w.toLowerCase()]; if (l.length<3) return false; let ok = 0;
+  for (let i=1;i<l.length;i++){ const a = ABC.indexOf(l[i-1]), b = ABC.indexOf(l[i]); if (a>=0 && b===a+1) ok++; }
+  return ok===l.length-1 || (l.length>=5 && ok/(l.length-1)>=2/3); }
+const noVowel = w => w.length>=2 && !/[aeiouáéíóúü]/i.test(w);
+function sayable(text){
+  const words = text.match(/[a-záéíóúüñ]+/gi) || [];
+  /* renglón de letras sueltas (al menos tres): todas se deletrean */
+  if (words.length>=3 && words.every(w=>w.length===1)) return text.replace(/[a-záéíóúüñ]/gi, ch=>spell(ch)+',').replace(/,(\s*)$/,'$1').replace(/,([.;:?!])/g,'$1');
+  return text.replace(/[a-záéíóúüñ]+/gi, w=> isAbcRun(w) || noVowel(w) ? spell(w)+',' : w).replace(/,(\s*)$/,'$1').replace(/,([,.;:?!])/g,'$1');
 }
 let esVoice = null, readingAll = false;
 function pickVoice(){
@@ -530,7 +549,7 @@ function cellName(r, c){
   return it.t;
 }
 /* la palabra que termina justo antes de la ventanilla c */
-function wordBefore(r, c){ let s = c-1; while (s>=0 && grid[r][s]) s--; return lineText(r).slice(s+1, c).map((it,k)=>it.unk ? ' puntos '+dotsList(grid[r][s+1+k])+' ' : NAMEP[it.t] ? ' '+NAMEP[it.t]+' ' : it.t).join('').replace(/ +/g,' ').trim(); }
+function wordBefore(r, c){ let s = c-1; while (s>=0 && grid[r][s]) s--; return lineText(r).slice(s+1, c).map((it,k)=>it.unk ? ' puntos '+dotsList(grid[r][s+1+k])+' ' : NAMEP[it.t] ? ' '+NAMEP[it.t]+' ' : it.t).join('').replace(/ +/g,' ').trim().replace(/[a-záéíóúüñ]+/gi, w=> isAbcRun(w) || noVowel(w) ? spell(w) : w); }
 function echo(text){ stopReading(); speak([text]); }
 function readLine(){
   stopReading(); const t = speakLine(cur.r);
