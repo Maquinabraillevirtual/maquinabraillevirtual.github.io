@@ -511,10 +511,14 @@ function speakLine(r){
    La voz no sabe leer «abcdefg»: cuando lo escrito es una serie del abecedario (abc, lmnñ…), un grupo sin vocales (bcd, xyz)
    o un renglón de letras sueltas (a b c d…), se dice el nombre de cada letra: «a, be, ce, de…». */
 const ABC = 'abcdefghijklmnñopqrstuvwxyz';
+/* LSEP separa las letras deletreadas: la voz de la aplicación dice cada letra en su propia emisión (si no, algunas voces
+   toman «i.» o «u.» por una abreviatura y la juntan con la letra siguiente); para el lector de pantalla se cambia por un punto */
+const LSEP = '\u0002';
+const plain = t => String(t).replace(/\u0002/g, '. ');
 /* con tilde, para que ninguna voz lea «be» o «cu» como en inglés */
 const LNAME = {a:'a',b:'bé',c:'cé',d:'dé',e:'e',f:'efe',g:'gé',h:'hache',i:'i',j:'jota',k:'ka',l:'ele',m:'eme',n:'ene','ñ':'eñe',o:'o',p:'pé',q:'cú',r:'erre',s:'ese',t:'té',u:'u',v:'uve',w:'uve doble',x:'equis',y:'ye',z:'zeta',
   'á':'a con tilde','é':'e con tilde','í':'i con tilde','ó':'o con tilde','ú':'u con tilde','ü':'u con diéresis'};
-const spell = w => [...w].map(ch=>{ const l = ch.toLowerCase(); const n = LNAME[l] || ch; return ch!==l ? n+' mayúscula' : n; }).join('. ');   /* el punto hace una pausa clara entre letras */
+const spell = w => [...w].map(ch=>{ const l = ch.toLowerCase(); const n = LNAME[l] || ch; return ch!==l ? n+' mayúscula' : n; }).join(LSEP);   /* cada letra se dice aparte (ver speak) */
 /* serie del abecedario: todas las letras seguidas (abc) o, si es más larga, casi todas: así se deletrea también
    el abecedario con un error (abcdfgh) y el profesor oye qué letra falta o está mal */
 function isAbcRun(w){ const l = [...w.toLowerCase()]; if (l.length<3) return false; let ok = 0;
@@ -545,11 +549,12 @@ function utter(text){ const u = new SpeechSynthesisUtterance(text); u.lang = esV
 function stopReading(){ const was = readingAll; readingAll = false; try{ speechSynthesis.cancel(); }catch(e){} setReadBtns(); return was; }
 function setReadBtns(){ ['readAll','bReadAll'].forEach(id=>{ const b = $(id); if (!b) return;
   b.firstChild.textContent = readingAll ? 'Detener lectura ' : (id==='readAll' ? 'Leer hoja ' : 'Leer hoja'); }); }
-function announce(text){ const el = $('sayLive'); el.textContent = ''; setTimeout(()=>{ el.textContent = text; }, 60); }
+function announce(text){ const el = $('sayLive'); el.textContent = ''; setTimeout(()=>{ el.textContent = plain(text); }, 60); }
 function speak(parts){
-  if (!voice){ announce(parts.join(' ')); return; }
-  if (!('speechSynthesis' in window)){ flash('Este navegador no tiene voz: '+parts.join(' '), true); return; }
+  if (!voice){ announce(parts.join(' ')); return; }   /* announce cambia LSEP por un punto */
+  if (!('speechSynthesis' in window)){ flash('Este navegador no tiene voz: '+plain(parts.join(' ')), true); return; }
   try{ const s = speechSynthesis; s.cancel(); readingAll = parts.length>1;
+    parts = parts.flatMap(t=>String(t).split(LSEP)).map(t=>t.trim()).filter(Boolean);
     parts.forEach((t,k)=>{ const u = utter(t); if (k===parts.length-1){ u.onend = u.onerror = ()=>{ readingAll = false; setReadBtns(); }; } s.speak(u); });
     setReadBtns();
   }catch(e){ readingAll = false; setReadBtns(); }
@@ -1007,8 +1012,8 @@ function fillVoices(){
 }
 $('vTest').addEventListener('click', ()=>{
   try{ const v = speechSynthesis.getVoices().find(v=>v.name===$('vSel').value); speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(sayable('abcdefg pq. Hola, me llamo Ana.')); if (v){ u.voice = v; u.lang = v.lang; } else u.lang = 'es-ES';
-    u.rate = +$('vRate').value || 1; speechSynthesis.speak(u); }catch(e){ flash('Este navegador no tiene voz', true); }
+    sayable('abcdefghij uv. Hola, me llamo Ana.').split(LSEP).forEach(t=>{ const u = new SpeechSynthesisUtterance(t.trim());
+      if (v){ u.voice = v; u.lang = v.lang; } else u.lang = 'es-ES'; u.rate = +$('vRate').value || 1; speechSynthesis.speak(u); }); }catch(e){ flash('Este navegador no tiene voz', true); }
 });
 $('dlgVoice').addEventListener('close', ()=>{
   if ($('dlgVoice').returnValue==='ok'){
@@ -1184,7 +1189,7 @@ function renderBig(){
    con los botones y los gestos, la voz de la aplicación o el lector */
 function navSay(msg, adj){
   if (!msg) return;
-  if (adj){ adj.setAttribute('aria-valuetext', msg); if (voice) echo(msg); }
+  if (adj){ adj.setAttribute('aria-valuetext', plain(msg)); if (voice) echo(msg); }
   else echo(msg);
 }
 /* Siguiente: dice lo escrito en la ventanilla que se deja. Anterior: dice la ventanilla a la que se llega. */
