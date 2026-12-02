@@ -312,8 +312,9 @@ dialog select{font:inherit;font-size:15px;color:var(--ink);background:var(--bg);
     <div><b id="sideName">Lado de escritura</b> · <span class="dir" id="dirLbl">se escribe ← de derecha a izquierda</span></div>
     <span class="hint" id="sideHint">En cada ventanilla, el punto 1 está arriba a la derecha. Haz clic en los agujeros para marcar los puntos.</span>
   </div>
-  <div class="scroller"><div class="slate" id="slate" tabindex="0" role="application" aria-roledescription="regleta braille" aria-label="Regleta"></div></div>
-  <div class="status" aria-live="polite"><span>Renglón <b id="sRow">1</b></span><span>Celda <b id="sCol">1</b></span><span>Puntos <b id="sDots">—</b></span><span class="msg" id="msg"></span></div>
+  <h2 class="sr" id="slateT">Regleta para escribir (Alt + R)</h2>
+  <div class="scroller"><div class="slate" id="slate" tabindex="0" role="application" aria-roledescription="regleta braille" aria-label="Regleta" aria-keyshortcuts="Alt+R"></div></div>
+  <div class="status"><span>Renglón <b id="sRow">1</b></span><span>Celda <b id="sCol">1</b></span><span>Puntos <b id="sDots">—</b></span><span class="msg" id="msg" role="status" aria-live="polite"></span></div>
 
   <div class="sr" id="sayLive" role="status" aria-live="polite"></div>
   <section class="big" id="big" hidden aria-labelledby="bigT">
@@ -357,6 +358,7 @@ dialog select{font:inherit;font-size:15px;color:var(--ink);background:var(--bg);
       <li><b>Leer en voz alta:</b> <b>Leer renglón</b> (<kbd>F7</kbd>) lee el renglón donde está la ventanilla actual y <b>Leer hoja</b> (<kbd>F8</kbd>) lee toda la hoja, renglón por renglón, tal como se leerá con los dedos. Un signo que no se reconoce se lee como «puntos» con sus números. Para detener la lectura, otra vez <kbd>F8</kbd>, <kbd>Escape</kbd> o el botón <b>Detener lectura</b>. Si usas TalkBack o VoiceOver en el celular o la tableta, apaga Ver › Voz de la aplicación: así las dos voces no se encimen y el texto lo lee tu lector de pantalla.</li>
       <li><b>Sonido:</b> cada punto suena como el punzón: un clic seco al marcarlo y uno más suave al quitarlo. Se apaga en Ver › Sonido al marcar los puntos. En iPhone y iPad con un sistema anterior a iOS 17, si el interruptor de silencio está activado, el clic no se oye.</li>
       <li><b>Teclado:</b> con la regleta seleccionada, las teclas <kbd>1</kbd> a <kbd>6</kbd> marcan o quitan los puntos de la ventanilla actual; las flechas mueven la ventanilla; <kbd>Retroceso</kbd> borra la ventanilla; <kbd>Control</kbd> + <kbd>Z</kbd> deshace.</li>
+      <li><b>Con NVDA u otro lector de pantalla en la computadora:</b> al abrir la regleta, el foco ya está en la primera ventanilla del renglón 1, lista para escribir. Al moverte se dice el renglón (cuando cambia), la celda y lo que tiene escrito, por ejemplo «Celda 3: a» o «Celda 4: vacía». <kbd>P</kbd> repite dónde estás, y <kbd>Alt</kbd> + <kbd>R</kbd> te devuelve a la regleta desde los menús o los botones. También se llega con la tecla <kbd>H</kbd> de NVDA: el título es «Regleta para escribir».</li>
       <li><b>Guardar:</b> el botón <b>Guardar</b> o <kbd>Control</kbd> + <kbd>G</kbd> guarda el trabajo en el formato de la Máquina Braille Virtual (.mbv): se abre en la regleta y en la máquina. Archivo › Guardar en braille Unicode (.txt) lo guarda como texto braille; Archivo › Guardar en BRF (<kbd>Control</kbd> + <kbd>Mayús</kbd> + <kbd>G</kbd>) lo guarda para imprimir en una impresora braille. La regleta empieza siempre con la hoja en blanco; al salir (Archivo › Salir) pregunta si quieres guardar los cambios.</li>
       <li><b>Revisar un trabajo:</b> Archivo › Abrir trabajo carga un archivo guardado. Al corregir un punto, la ventanilla se marca en naranja y la corrección aparece en la lista de correcciones, que se puede copiar o guardar.</li>
     </ul>
@@ -371,7 +373,8 @@ dialog select{font:inherit;font-size:15px;color:var(--ink);background:var(--bg);
       <h2 id="dlgKeysT">Atajos de teclado</h2>
       <ul style="padding-left:20px;margin:0">
         <li><kbd>1</kbd> a <kbd>6</kbd>: marcar o quitar el punto en la ventanilla actual</li>
-        <li>Flechas: mover la ventanilla · <kbd>Enter</kbd>: renglón siguiente · <kbd>Supr</kbd> o <kbd>Retroceso</kbd>: borrar la ventanilla</li>
+        <li><kbd>Alt</kbd> + <kbd>R</kbd>: ir a la regleta desde cualquier parte · <kbd>P</kbd>: decir el renglón, la celda y lo que tiene</li>
+        <li>Flechas: mover la ventanilla · <kbd>Espacio</kbd>: ventanilla siguiente · <kbd>Enter</kbd>: renglón siguiente · <kbd>Supr</kbd> o <kbd>Retroceso</kbd>: borrar la ventanilla</li>
         <li><kbd>F2</kbd>: voltear la hoja · <kbd>F4</kbd>: mostrar lo que dice · <kbd>F7</kbd>: leer el renglón · <kbd>F8</kbd>: leer la hoja (otra vez, o <kbd>Escape</kbd>, la detiene) · <kbd>F1</kbd>: ayuda · <kbd>F10</kbd>: barra de menús</li>
         <li><kbd>Control</kbd> + <kbd>G</kbd>: guardar (.mbv) · <kbd>Control</kbd> + <kbd>Mayús</kbd> + <kbd>G</kbd>: guardar BRF · <kbd>Control</kbd> + <kbd>O</kbd>: abrir · <kbd>Control</kbd> + <kbd>Z</kbd>: deshacer</li>
         <li><kbd>Control</kbd> + <kbd>Mayús</kbd> + <kbd>C</kbd>: fondo oscuro · <kbd>Control</kbd> + <kbd>Más</kbd> / <kbd>Menos</kbd> / <kbd>0</kbd>: zoom</li>
@@ -561,6 +564,7 @@ function render(){
   slate.innerHTML = '';
   for (let r=0;r<ROWS;r++){
     const row = document.createElement('div'); row.className = 'row'+(showTr?' show-tr':'');
+    if (!touchScreen) row.setAttribute('aria-hidden','true');   /* con NVDA o JAWS la regleta se maneja con el teclado y se oye la posición */
     const tr = showTr ? lineText(r) : null;
     const rn = document.createElement('span'); rn.className = 'rn'; rn.textContent = r+1; rn.setAttribute('aria-hidden','true');
     if (!mir) row.appendChild(rn);
@@ -597,6 +601,7 @@ function render(){
   $('sRow').textContent = cur.r+1; $('sCol').textContent = cur.c+1;
   const dots = [1,2,3,4,5,6].filter(n=>grid[cur.r][cur.c] & BIT(n)); $('sDots').textContent = dots.length ? dots.join(' ') : '—';
   renderSays(); renderReview(); persist();
+  if (document.activeElement!==slate) slate.setAttribute('aria-label', slateLabel());
 }
 function renderSays(){
   const on = $('optTr').checked; $('saysPanel').hidden = !on; if (!on) return;
@@ -675,6 +680,23 @@ function toggle(r, c, n){
   flash(((grid[r][c]&BIT(n)) ? 'Punto '+n+' marcado' : 'Punto '+n+' quitado'));
   render();
 }
+
+/* ---------- Ubicación para el lector de pantalla (NVDA, JAWS, Narrador) ---------- */
+function cellSay(r, c){ return grid[r][c] ? cellName(r, c) : 'vacía'; }
+function posText(withRow){ return (withRow ? 'Renglón '+(cur.r+1)+', celda ' : 'Celda ')+(cur.c+1)+': '+cellSay(cur.r, cur.c); }
+function slateLabel(){
+  const side = mode==='pos' ? 'punto positivo' : flipped ? 'lado de lectura' : 'lado de escritura';
+  return 'Regleta, '+side+'. '+posText(true);
+}
+slate.addEventListener('blur', ()=>slate.setAttribute('aria-label', slateLabel()));
+/* lleva el foco a la regleta; si ya estaba ahí, dice la posición (si no, el lector la dice al recibir el foco) */
+function goSlate(hint){
+  closeMenus(); const was = document.activeElement===slate;
+  slate.setAttribute('aria-label', slateLabel()); try{ slate.focus({preventScroll:true}); }catch(e){} showCur();
+  if (was) announce(posText(true));
+  if (hint){ let typed = false; slate.addEventListener('keydown', ()=>{ typed = true; }, {once:true});
+    setTimeout(()=>{ if (!typed) announce('Teclas 1 a 6 marcan los puntos, Espacio avanza, flechas para moverte. P dice dónde estás.'); }, 1800); }
+}
 slate.addEventListener('click', e=>{
   const d = e.target.closest('.dot'), cell = e.target.closest('.cell');
   if (!cell) return;
@@ -692,15 +714,22 @@ slate.addEventListener('keydown', e=>{
     toggle(cur.r, cur.c, +k); return;
   }
   /* las flechas siguen la pantalla: en el lado de escritura de la regleta común, la izquierda es la celda siguiente */
-  const mir = writingMirrored();
-  if (k==='ArrowLeft'){ e.preventDefault(); cur.c = Math.max(0, Math.min(COLS-1, cur.c + (mir?1:-1))); render(); }
-  else if (k==='ArrowRight'){ e.preventDefault(); cur.c = Math.max(0, Math.min(COLS-1, cur.c + (mir?-1:1))); render(); }
-  else if (k==='ArrowUp'){ e.preventDefault(); cur.r = Math.max(0, cur.r-1); render(); }
-  else if (k==='ArrowDown'){ e.preventDefault(); cur.r = Math.min(ROWS-1, cur.r+1); render(); }
-  else if (k==='Home'){ e.preventDefault(); cur.c = 0; render(); }
-  else if (k==='End'){ e.preventDefault(); cur.c = COLS-1; render(); }
-  else if (k==='Enter'){ e.preventDefault(); cur.r = Math.min(ROWS-1, cur.r+1); cur.c = 0; render(); }
-  else if (k===' '){ e.preventDefault(); cur.c = Math.min(COLS-1, cur.c+1); render(); }
+  const mir = writingMirrored(), was = {r:cur.r, c:cur.c};
+  const go = (r, c, edge)=>{ e.preventDefault(); cur = {r:Math.max(0, Math.min(ROWS-1, r)), c:Math.max(0, Math.min(COLS-1, c))}; render();
+    if (cur.r===was.r && cur.c===was.c){ announce(edge+'. '+posText(false)); return; }
+    announce(posText(cur.r!==was.r)); };
+  if (k==='ArrowLeft') go(cur.r, cur.c + (mir?1:-1), mir ? 'Final del renglón' : 'Principio del renglón');
+  else if (k==='ArrowRight') go(cur.r, cur.c + (mir?-1:1), mir ? 'Principio del renglón' : 'Final del renglón');
+  else if (k==='ArrowUp') go(cur.r-1, cur.c, 'Primer renglón');
+  else if (k==='ArrowDown') go(cur.r+1, cur.c, 'Último renglón');
+  else if (k==='Home') go(cur.r, 0, 'Principio del renglón');
+  else if (k==='End') go(cur.r, COLS-1, 'Final del renglón');
+  else if (k==='Enter') go(cur.r+1, 0, 'Último renglón');
+  else if (k===' '){   /* como en la ventanilla grande: dice la letra que quedó escrita, o la palabra al dejar un espacio */
+    const w = grid[cur.r][cur.c] ? cellName(cur.r, cur.c) : wordBefore(cur.r, cur.c);
+    e.preventDefault(); if (cur.c>=COLS-1){ announce('Final del renglón. '+posText(false)); return; }
+    cur = {r:cur.r, c:cur.c+1}; render(); announce((w ? w+'. ' : '')+posText(false)); }
+  else if (k==='p' || k==='P'){ e.preventDefault(); announce(posText(true)); }
   else if (k==='Backspace' || k==='Delete'){ e.preventDefault(); if (grid[cur.r][cur.c]){ pushUndo(); grid[cur.r][cur.c] = 0; flash('Ventanilla borrada'); render(); } }
 });
 function undo(){ const s = undoStack.pop(); if (!s){ flash('No hay nada que deshacer', true); return; } grid = JSON.parse(s); flash('Deshecho'); render(); }
@@ -1004,11 +1033,20 @@ function setZoom(dir){
 try{ const pr = JSON.parse(localStorage.getItem(PREFS)||'null'); if (pr){ if (typeof pr.big==='boolean') bigPref = pr.big; contrast = !!pr.contrast; sound = pr.sound!==false; voice = pr.voice!==false; zoom = Math.min(2, Math.max(1, +pr.zoom||1)); } }catch(e){}
 applyContrast(); applyZoom();
 /* en la computadora, la regleta empieza con el foco para escribir con el teclado enseguida */
-if (!touchScreen) setTimeout(()=>{ try{ slate.focus({preventScroll:true}); }catch(e){} }, 0);
+if (!touchScreen){
+  slate.setAttribute('aria-label', slateLabel());
+  setTimeout(()=>{ try{ slate.focus({preventScroll:true}); }catch(e){} }, 0);
+  /* NVDA termina de cargar la página un poco después: se vuelve a poner el foco y se dice la posición */
+  window.addEventListener('load', ()=>setTimeout(()=>{
+    const a = document.activeElement;
+    if (a===slate || !a || a===document.body || a===document.documentElement){ try{ slate.blur(); }catch(e){} goSlate(true); }
+  }, 600));
+}
 
 /* Teclado general */
 window.addEventListener('keydown', e=>{
   if (e.target && e.target.closest && e.target.closest('dialog')) return;          // los diálogos usan su teclado normal
+  if (e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey && e.code==='KeyR'){ e.preventDefault(); goSlate(); return; }
   if (e.altKey && !e.ctrlKey && !e.metaKey && ACCEL[e.code]){ e.preventDefault(); openMenu($(ACCEL[e.code]), 'first'); return; }
   if (e.key==='F10' && !e.shiftKey){ e.preventDefault();
     if ($('menubar').contains(document.activeElement)){ closeMenus(); backToSlate(); } else { closeMenus(); focusTop($('mbFile')); } return; }
