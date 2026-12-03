@@ -385,6 +385,7 @@ dialog select{font:inherit;font-size:15px;color:var(--ink);background:var(--bg);
       <li><b>Leer en voz alta:</b> <b>Leer renglón</b> (<kbd>F7</kbd>) lee el renglón donde está la ventanilla actual y <b>Leer hoja</b> (<kbd>F8</kbd>) lee toda la hoja, renglón por renglón, tal como se leerá con los dedos. Un signo que no se reconoce se lee como «puntos» con sus números. Si se escribió el abecedario (por ejemplo «abcdefg» o «a b c d»), o un grupo de letras sin vocales, se dice el nombre de cada letra: «a, be, ce, de…». En Ver › Voz y velocidad se elige la voz de la computadora y qué tan rápido lee; conviene elegir una voz en español. Para detener la lectura, <kbd>Escape</kbd>, la misma tecla otra vez (<kbd>F7</kbd> o <kbd>F8</kbd>) o el botón <b>Detener lectura</b>. Si usas TalkBack o VoiceOver en el celular o la tableta, apaga Ver › Voz de la aplicación: así las dos voces no se encimen y el texto lo lee tu lector de pantalla.</li>
       <li><b>Sonido:</b> cada punto suena como el punzón: un clic seco al marcarlo y uno más suave al quitarlo. Se apaga en Ver › Sonido al marcar los puntos. En iPhone y iPad con un sistema anterior a iOS 17, si el interruptor de silencio está activado, el clic no se oye.</li>
       <li><b>Teclado:</b> con la regleta seleccionada, las teclas <kbd>1</kbd> a <kbd>6</kbd> marcan o quitan los puntos de la ventanilla actual; las flechas mueven la ventanilla; <kbd>Retroceso</kbd> borra la ventanilla; <kbd>Control</kbd> + <kbd>Z</kbd> deshace.</li>
+      <li><b>Palabras partidas:</b> si al final del renglón partes una palabra con guion (puntos 3 6) y la sigues al comienzo del renglón siguiente, la regleta la reconoce, como la Máquina Braille Virtual: al pulsar <kbd>Enter</kbd> avisa «palabra partida», al terminar la segunda parte (con <kbd>Espacio</kbd>) dice la palabra completa, y al leer el renglón o la hoja se añade «palabra partida: hermano». <b>Leer renglón</b> (<kbd>F7</kbd>) sugiere corregir la división si no respeta las sílabas (herm-ano) o deja una vocal sola. Si la palabra es compuesta con guion (teórico-práctico) y se parte por ese guion, el guion se repite al comienzo del renglón siguiente. Al mostrar lo que dice, cada parte queda en su renglón, como en el papel.</li>
       <li><b>Insertar:</b> si se olvidó una letra, no hace falta borrar lo que sigue. Pon la ventanilla donde va la letra y elige Edición › Insertar un cajetín en blanco (tecla <kbd>I</kbd>): lo escrito desde ahí se corre un cajetín hacia adelante y queda uno vacío para escribirla. Edición › Insertar varios cajetines en blanco deja los que elijas, y Edición › Insertar un renglón en blanco (<kbd>Mayús</kbd> + <kbd>I</kbd>) baja un renglón el resto de la hoja. Si lo que se corre no cabe en el renglón o en la hoja, no se inserta nada y se avisa, para no perder escritura. <kbd>Control</kbd> + <kbd>Z</kbd> deshace la inserción.</li>
       <li><b>Con NVDA u otro lector de pantalla en la computadora:</b> al abrir la regleta, el foco ya está en la primera ventanilla del renglón 1, lista para escribir. Al moverte se dice el renglón (cuando cambia), la celda y lo que tiene escrito, por ejemplo «Celda 3: a» o «Celda 4: vacía». <kbd>P</kbd> repite dónde estás, y <kbd>Alt</kbd> + <kbd>R</kbd> te devuelve a la regleta desde los menús o los botones. También se llega con la tecla <kbd>H</kbd> de NVDA: el título es «Regleta para escribir».</li>
       <li><b>Guardar:</b> el botón <b>Guardar</b> o <kbd>Control</kbd> + <kbd>G</kbd> guarda el trabajo en el formato de la Máquina Braille Virtual (.mbv): se abre en la regleta y en la máquina. Archivo › Guardar en braille Unicode (.txt) lo guarda como texto braille; Archivo › Guardar en BRF (<kbd>Control</kbd> + <kbd>Mayús</kbd> + <kbd>G</kbd>) lo guarda para imprimir en una impresora braille. La regleta empieza siempre con la hoja en blanco; al salir (Archivo › Salir) pregunta si quieres guardar los cambios.</li>
@@ -516,12 +517,77 @@ function lineText(r){
    Un signo que no se reconoce se lee como «puntos …» para que se pueda corregir. */
 const SAYPUN = {'¿':'abre interrogación','¡':'abre exclamación','“':'abre comillas','”':'cierra comillas','(':'abre paréntesis',')':'cierra paréntesis','*':'asterisco','@':'arroba','-':'guion'};
 const dotsList = c => [1,2,3,4,5,6].filter(n=>c & BIT(n)).join(' ');
-function speakLine(r){
+function speakLine(r, check){
   const cells = grid[r]; let e = cells.length; while (e>0 && cells[e-1]===0) e--;
   const items = translateLine(cells.slice(0,e));
   const t = items.map((it,i)=> it.unk ? ' (puntos '+dotsList(cells[i])+') ' : SAYPUN[it.t] ? ' '+SAYPUN[it.t]+' ' : it.t).join('')
     .replace(/ +/g,' ').replace(/ ([,.;:?!])/g,'$1').trim();
-  return sayable(t);
+  return t ? sayable(t) + splitNote(r, check) : '';
+}
+
+/* ---------- Palabras partidas al final del renglón (como en la Máquina Braille Virtual) ----------
+   Si el renglón termina en guion (36) pegado a una letra y el siguiente empieza con letra, es una palabra partida:
+   al leer se dice la palabra completa («palabra partida: hermano»). Con F7 se avisa además si la división no respeta
+   las sílabas o deja una vocal sola. Si el renglón siguiente empieza también con guion, es una palabra compuesta
+   (teórico- / -práctico) partida por su guion. */
+const C36 = mk('36');
+function trimmed(r){ const a = grid[r]; let e = a.length; while (e>0 && a[e-1]===0) e--; return a.slice(0, e); }
+function lineSplit(r){
+  if (r<0 || r>=ROWS-1) return null;
+  const a = trimmed(r), b = trimmed(r+1);
+  if (a.length<2 || !b.length || a[a.length-1]!==C36 || a[a.length-2]===0 || a[a.length-2]===C36 || b[0]===0) return null;
+  let s = a.length-1; while (s>0 && a[s-1]!==0) s--;
+  let e = 0; while (e<b.length && b[e]!==0) e++;
+  const tx = items => items.map(it=>it.t||'').join('');
+  const tA = tx(translateLine(a).slice(s, a.length-1)), tB = tx(translateLine(b).slice(0, e));
+  const part1 = tA.replace(/^[^\p{L}]+/u,''); if (!part1 || !/^\p{L}+$/u.test(part1)) return null;
+  if (b[0]===C36){ const p2 = tB.replace(/^-/,'').match(/^\p{L}+/u); return p2 ? {kind:'compound', part1, part2:p2[0]} : null; }
+  const m2 = tB.match(/^\p{L}+/u); if (!m2) return null;
+  return {kind:'word', part1, part2:m2[0], word:part1+m2[0]};
+}
+/* Sílabas del castellano: posiciones donde se puede partir una palabra (las mismas reglas que la Máquina Braille Virtual) */
+function syllableBreaks(word){
+  const w = word.toLowerCase(), n = w.length, units = [];
+  for (let i=0;i<n;){
+    const two = w.slice(i,i+2);
+    if (two==='ch' || two==='ll' || two==='rr'){ units.push({s:two, t:'C', at:i}); i+=2; continue; }
+    if ((two==='qu' || two==='gu') && /[eéií]/.test(w[i+2]||'')){ units.push({s:two, t:'C', at:i}); i+=2; continue; }
+    const ch = w[i];
+    let t = /[aeoáéó]/.test(ch) ? 'S' : /[iuü]/.test(ch) ? 'W' : /[íú]/.test(ch) ? 'S' : 'C';
+    if (ch==='y' && (i===n-1 || !/[aeiouáéíóúü]/.test(w[i+1]||''))) t = i>0 && /[aeiouáéíóú]/.test(w[i-1]) ? 'W' : 'C';
+    units.push({s:ch, t, at:i}); i++;
+  }
+  const INSEP = /^(pr|br|tr|dr|cr|gr|fr|kr|pl|bl|cl|gl|fl|kl|tl)$/;
+  const isV = u => u && u.t!=='C';
+  const breaks = new Set();
+  for (let i=0;i+1<units.length;i++) if (isV(units[i]) && isV(units[i+1]) && units[i].t==='S' && units[i+1].t==='S') breaks.add(units[i+1].at);
+  let i = 0;
+  while (i<units.length){
+    if (!isV(units[i])){ i++; continue; }
+    let j = i+1; while (j<units.length && !isV(units[j])) j++;
+    if (j>=units.length) break;
+    const cons = units.slice(i+1, j), k = cons.length;
+    if (k===1) breaks.add(cons[0].at);
+    else if (k===2){ breaks.add(INSEP.test(cons[0].s+cons[1].s) ? cons[0].at : cons[1].at); if (cons[0].s+cons[1].s==='tl') breaks.add(cons[1].at); }
+    else if (k===3) breaks.add(INSEP.test(cons[1].s+cons[2].s) ? cons[1].at : cons[2].at);
+    else if (k>=4) breaks.add(cons[2].at);
+    i = j;
+  }
+  return breaks;
+}
+const PREFIX_OK = /^(des|sub|in|en|ex|inter|super|trans|nos|vos|bien|mal|con|post|pre|re|semi|sobre|tras|hiper|anti|auto)$/;
+function splitOk(word, k){
+  const a = word.slice(0,k), b = word.slice(k);
+  if (/^[aeiouáéíóú]$/i.test(a) || /^[aeiouáéíóú]$/i.test(b)) return 'no se deja una vocal sola al final ni al comienzo del renglón';
+  if (syllableBreaks(word).has(k) || PREFIX_OK.test(a.toLowerCase())) return '';
+  const parts = []; let last = 0; [...syllableBreaks(word)].sort((x,y)=>x-y).forEach(p=>{ parts.push(word.slice(last,p)); last = p; }); parts.push(word.slice(last));
+  return 'la división no respeta las sílabas ('+parts.join('-')+')';
+}
+function splitNote(r, check){
+  const s = lineSplit(r); if (!s) return '';
+  if (s.kind==='compound') return ', sigue en el renglón siguiente: '+s.part1+'-'+s.part2;
+  const why = check ? splitOk(s.word, s.part1.length) : '';
+  return ', palabra partida: '+s.word + (why ? '. Sugerencia: '+why : '');
 }
 /* ---------- El abecedario y las letras sueltas se deletrean ----------
    La voz no sabe leer «abcdefg»: cuando lo escrito es una serie del abecedario (abc, lmnñ…), un grupo sin vocales (bcd, xyz)
@@ -599,7 +665,7 @@ function echo(text){ stopReading(); speak([text]); }
 function talking(){ try{ return voice && 'speechSynthesis' in window && (speechSynthesis.speaking || speechSynthesis.pending); }catch(e){ return false; } }
 function readLine(){
   if (talking()){ stopReading(); flash('Lectura detenida'); return; }     // F7 otra vez (o Escape) la detiene
-  stopReading(); const t = speakLine(cur.r);
+  stopReading(); const t = speakLine(cur.r, true);
   speak(['Renglón '+(cur.r+1)+': '+(t || 'vacío')]);
 }
 function readAll(){
@@ -790,9 +856,12 @@ slate.addEventListener('keydown', e=>{
   else if (k==='ArrowDown') go(cur.r+1, cur.c, 'Último renglón');
   else if (k==='Home') go(cur.r, 0, 'Principio del renglón');
   else if (k==='End') go(cur.r, COLS-1, 'Final del renglón');
-  else if (k==='Enter') go(cur.r+1, 0, 'Último renglón');
+  else if (k==='Enter'){ go(cur.r+1, 0, 'Último renglón');
+    if (cur.r!==was.r){ const sp = lineSplit(was.r); if (sp) announce((sp.kind==='word' ? 'Palabra partida, sigue en este renglón. ' : 'Palabra compuesta partida: repite el guion al comienzo. ')+posText(true)); } }
   else if (k===' '){   /* como en la ventanilla grande: dice la letra que quedó escrita, o la palabra al dejar un espacio */
-    const w = grid[cur.r][cur.c] ? cellName(cur.r, cur.c) : wordBefore(cur.r, cur.c);
+    let w = grid[cur.r][cur.c] ? cellName(cur.r, cur.c) : wordBefore(cur.r, cur.c);
+    /* al terminar la segunda parte de una palabra partida se dice la palabra completa */
+    if (!grid[cur.r][cur.c] && cur.c>0 && grid[cur.r].slice(0, cur.c).every(x=>x)){ const sp = lineSplit(cur.r-1); if (sp && sp.kind==='word') w = 'Palabra partida: '+sp.word; }
     e.preventDefault(); if (cur.c>=COLS-1){ announce('Final del renglón. '+posText(false)); return; }
     cur = {r:cur.r, c:cur.c+1}; render(); announce((w ? w+'. ' : '')+posText(false)); }
   else if (k==='p' || k==='P'){ e.preventDefault(); announce(posText(true)); }
