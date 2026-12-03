@@ -232,6 +232,9 @@ dialog select{font:inherit;font-size:15px;color:var(--ink);background:var(--bg);
       <li role="none"><button class="mb" role="menuitem" id="mbEdit" aria-haspopup="menu" aria-expanded="false" aria-controls="mEdit" aria-keyshortcuts="Alt+E" tabindex="-1"><span><u>E</u>dición</span></button>
         <ul class="menu" role="menu" id="mEdit" aria-label="Edición" hidden>
           <li role="none"><button role="menuitem" tabindex="-1" data-cmd="undo" aria-keyshortcuts="Control+Z"><span class="ck"></span>Deshacer<span class="sc">Ctrl+Z</span></button></li>
+          <li role="none"><button role="menuitem" tabindex="-1" data-cmd="insCell" aria-keyshortcuts="I"><span class="ck"></span>Insertar un cajetín en blanco<span class="sc">I</span></button></li>
+          <li role="none"><button role="menuitem" tabindex="-1" data-cmd="insCells"><span class="ck"></span>Insertar varios cajetines en blanco…</button></li>
+          <li role="none"><button role="menuitem" tabindex="-1" data-cmd="insRow" aria-keyshortcuts="Shift+I"><span class="ck"></span>Insertar un renglón en blanco<span class="sc">Mayús+I</span></button></li>
           <li role="none"><button role="menuitem" tabindex="-1" data-cmd="clearCell" aria-keyshortcuts="Delete"><span class="ck"></span>Borrar la ventanilla actual<span class="sc">Supr</span></button></li>
           <li role="none"><button role="menuitem" tabindex="-1" data-cmd="new"><span class="ck"></span>Borrar toda la hoja…</button></li>
         </ul>
@@ -319,6 +322,17 @@ dialog select{font:inherit;font-size:15px;color:var(--ink);background:var(--bg);
     </form>
   </dialog>
 
+  <dialog id="dlgIns" aria-labelledby="dlgInsT" aria-describedby="dlgInsD">
+    <form method="dialog">
+      <h2 id="dlgInsT">Insertar cajetines en blanco</h2>
+      <p id="dlgInsD" style="margin:0 0 10px">Se dejan en blanco a partir de la ventanilla actual, y lo escrito desde ahí se corre hacia adelante en el mismo renglón.</p>
+      <div class="row2">
+        <label class="f" for="insN">Cuántos cajetines<select id="insN"></select></label>
+      </div>
+      <div class="dlg-btns"><button class="btn" value="cancel">Cancelar</button><button class="btn primary" value="ok">Aceptar</button></div>
+    </form>
+  </dialog>
+
   <div class="confirm" id="confirmClear" hidden>¿Borrar todos los puntos de la hoja? <button class="btn" id="clearYes">Sí, borrar</button><button class="btn" id="clearNo">Cancelar</button></div>
 
   <div class="side">
@@ -371,6 +385,7 @@ dialog select{font:inherit;font-size:15px;color:var(--ink);background:var(--bg);
       <li><b>Leer en voz alta:</b> <b>Leer renglón</b> (<kbd>F7</kbd>) lee el renglón donde está la ventanilla actual y <b>Leer hoja</b> (<kbd>F8</kbd>) lee toda la hoja, renglón por renglón, tal como se leerá con los dedos. Un signo que no se reconoce se lee como «puntos» con sus números. Si se escribió el abecedario (por ejemplo «abcdefg» o «a b c d»), o un grupo de letras sin vocales, se dice el nombre de cada letra: «a, be, ce, de…». En Ver › Voz y velocidad se elige la voz de la computadora y qué tan rápido lee; conviene elegir una voz en español. Para detener la lectura, <kbd>Escape</kbd>, la misma tecla otra vez (<kbd>F7</kbd> o <kbd>F8</kbd>) o el botón <b>Detener lectura</b>. Si usas TalkBack o VoiceOver en el celular o la tableta, apaga Ver › Voz de la aplicación: así las dos voces no se encimen y el texto lo lee tu lector de pantalla.</li>
       <li><b>Sonido:</b> cada punto suena como el punzón: un clic seco al marcarlo y uno más suave al quitarlo. Se apaga en Ver › Sonido al marcar los puntos. En iPhone y iPad con un sistema anterior a iOS 17, si el interruptor de silencio está activado, el clic no se oye.</li>
       <li><b>Teclado:</b> con la regleta seleccionada, las teclas <kbd>1</kbd> a <kbd>6</kbd> marcan o quitan los puntos de la ventanilla actual; las flechas mueven la ventanilla; <kbd>Retroceso</kbd> borra la ventanilla; <kbd>Control</kbd> + <kbd>Z</kbd> deshace.</li>
+      <li><b>Insertar:</b> si se olvidó una letra, no hace falta borrar lo que sigue. Pon la ventanilla donde va la letra y elige Edición › Insertar un cajetín en blanco (tecla <kbd>I</kbd>): lo escrito desde ahí se corre un cajetín hacia adelante y queda uno vacío para escribirla. Edición › Insertar varios cajetines en blanco deja los que elijas, y Edición › Insertar un renglón en blanco (<kbd>Mayús</kbd> + <kbd>I</kbd>) baja un renglón el resto de la hoja. Si lo que se corre no cabe en el renglón o en la hoja, no se inserta nada y se avisa, para no perder escritura. <kbd>Control</kbd> + <kbd>Z</kbd> deshace la inserción.</li>
       <li><b>Con NVDA u otro lector de pantalla en la computadora:</b> al abrir la regleta, el foco ya está en la primera ventanilla del renglón 1, lista para escribir. Al moverte se dice el renglón (cuando cambia), la celda y lo que tiene escrito, por ejemplo «Celda 3: a» o «Celda 4: vacía». <kbd>P</kbd> repite dónde estás, y <kbd>Alt</kbd> + <kbd>R</kbd> te devuelve a la regleta desde los menús o los botones. También se llega con la tecla <kbd>H</kbd> de NVDA: el título es «Regleta para escribir».</li>
       <li><b>Guardar:</b> el botón <b>Guardar</b> o <kbd>Control</kbd> + <kbd>G</kbd> guarda el trabajo en el formato de la Máquina Braille Virtual (.mbv): se abre en la regleta y en la máquina. Archivo › Guardar en braille Unicode (.txt) lo guarda como texto braille; Archivo › Guardar en BRF (<kbd>Control</kbd> + <kbd>Mayús</kbd> + <kbd>G</kbd>) lo guarda para imprimir en una impresora braille. La regleta empieza siempre con la hoja en blanco; al salir (Archivo › Salir) pregunta si quieres guardar los cambios.</li>
       <li><b>Revisar un trabajo:</b> Archivo › Abrir trabajo carga un archivo guardado. Al corregir un punto, la ventanilla se marca en naranja y la corrección aparece en la lista de correcciones, que se puede copiar o guardar.</li>
@@ -388,6 +403,7 @@ dialog select{font:inherit;font-size:15px;color:var(--ink);background:var(--bg);
         <li><kbd>1</kbd> a <kbd>6</kbd>: marcar o quitar el punto en la ventanilla actual</li>
         <li><kbd>Alt</kbd> + <kbd>R</kbd>: ir a la regleta desde cualquier parte · <kbd>P</kbd>: decir el renglón, la celda y lo que tiene</li>
         <li>Flechas: mover la ventanilla · <kbd>Espacio</kbd>: ventanilla siguiente · <kbd>Enter</kbd>: renglón siguiente · <kbd>Supr</kbd> o <kbd>Retroceso</kbd>: borrar la ventanilla</li>
+        <li><kbd>I</kbd>: insertar un cajetín en blanco · <kbd>Mayús</kbd> + <kbd>I</kbd>: insertar un renglón en blanco</li>
         <li><kbd>F2</kbd>: voltear la hoja · <kbd>F4</kbd>: mostrar lo que dice · <kbd>F7</kbd>: leer el renglón · <kbd>F8</kbd>: leer la hoja (la misma tecla otra vez, o <kbd>Escape</kbd>, detiene la lectura) · <kbd>F1</kbd>: ayuda · <kbd>F10</kbd>: barra de menús</li>
         <li><kbd>Control</kbd> + <kbd>G</kbd>: guardar (.mbv) · <kbd>Control</kbd> + <kbd>Mayús</kbd> + <kbd>G</kbd>: guardar BRF · <kbd>Control</kbd> + <kbd>O</kbd>: abrir · <kbd>Control</kbd> + <kbd>Z</kbd>: deshacer</li>
         <li><kbd>Control</kbd> + <kbd>Mayús</kbd> + <kbd>C</kbd>: fondo oscuro · <kbd>Control</kbd> + <kbd>Más</kbd> / <kbd>Menos</kbd> / <kbd>0</kbd>: zoom</li>
@@ -780,8 +796,41 @@ slate.addEventListener('keydown', e=>{
     e.preventDefault(); if (cur.c>=COLS-1){ announce('Final del renglón. '+posText(false)); return; }
     cur = {r:cur.r, c:cur.c+1}; render(); announce((w ? w+'. ' : '')+posText(false)); }
   else if (k==='p' || k==='P'){ e.preventDefault(); announce(posText(true)); }
+  else if (k==='i' || k==='I'){ e.preventDefault(); if (e.shiftKey) insertRow(); else insertCells(1); }
   else if (k==='Backspace' || k==='Delete'){ e.preventDefault(); if (grid[cur.r][cur.c]){ pushUndo(); grid[cur.r][cur.c] = 0; flash('Ventanilla borrada'); render(); } }
 });
+/* Edición › Insertar: deja cajetines o un renglón en blanco y corre lo escrito hacia adelante.
+   No se pierde nada: si lo que se correría no cabe en el renglón (o en la hoja), no se inserta y se avisa. */
+const plural = (n, uno, varios) => n===1 ? uno : n+' '+varios;
+function canWrite(){ if (flipped && mode==='neg'){ flash('Vuelve a voltear la hoja para escribir', true); return false; } return true; }
+function freeAtEnd(r){ let n = 0; for (let c=COLS-1; c>=0 && !grid[r][c]; c--) n++; return n; }
+function insertCells(n){
+  if (!canWrite()) return;
+  const row = grid[cur.r], free = freeAtEnd(cur.r), used = COLS - free;
+  if (cur.c >= used){ flash('Desde aquí el renglón ya está en blanco: no hace falta insertar'); return; }
+  if (n > free){
+    flash(free ? 'No hay espacio: al final del renglón solo '+(free===1 ? 'queda 1 cajetín libre' : 'quedan '+free+' cajetines libres')+'. Inserta un renglón en blanco o borra algo antes.'
+               : 'No hay espacio: el renglón está escrito hasta el final. Inserta un renglón en blanco o borra algo antes.', true);
+    return;
+  }
+  pushUndo(); row.splice(cur.c, 0, ...Array(n).fill(0)); row.length = COLS;
+  render(); flash(plural(n, 'Cajetín en blanco insertado', 'cajetines en blanco insertados')+'. '+posText(false));
+}
+function insertRow(){
+  if (!canWrite()) return;
+  if (grid[ROWS-1].some(x=>x)){ flash('No hay espacio: el último renglón de la hoja tiene escritura. Bórralo o usa una hoja más grande (Hoja › Tamaño personalizado).', true); return; }
+  pushUndo(); grid.splice(cur.r, 0, Array(COLS).fill(0)); grid.length = ROWS; cur = {r:cur.r, c:0};
+  render(); flash('Renglón en blanco insertado. '+posText(true));
+}
+$('dlgIns').addEventListener('close', ()=>{
+  const d = $('dlgIns'); setTimeout(()=>{ backToSlate(); if (d.returnValue==='ok') insertCells(+$('insN').value); }, 0);
+});
+function openInsert(){
+  if (!canWrite()) return;
+  const sel = $('insN'), max = Math.max(1, COLS-1); sel.innerHTML = '';
+  for (let i=1; i<=max; i++){ const o = document.createElement('option'); o.value = i; o.textContent = i; sel.appendChild(o); }
+  sel.value = '1'; openDialog($('dlgIns'));
+}
 function undo(){ const s = undoStack.pop(); if (!s){ flash('No hay nada que deshacer', true); return; } grid = JSON.parse(s); flash('Deshecho'); render(); }
 $('undo').onclick = undo;
 
@@ -1037,7 +1086,8 @@ const COMMANDS = {
   new: ()=>clickBtn('clear'), open: ()=>openWork(), save: ()=>saveWork(), exit: ()=>exitApp(), saveTxt: ()=>clickBtn('saveTxt'), saveBrf: ()=>clickBtn('saveBrf'),
   saveRev: ()=>clickBtn('saveRev'), copyRev: ()=>clickBtn('copyRev'),
   mbv: ()=>{ location.href = 'https://maquinabraillevirtual.github.io/'; },
-  undo, clearCell: ()=>{ if (grid[cur.r][cur.c]){ pushUndo(); grid[cur.r][cur.c] = 0; flash('Ventanilla borrada'); render(); } else flash('La ventanilla ya está vacía'); },
+  undo, insCell: ()=>insertCells(1), insCells: ()=>openInsert(), insRow: ()=>insertRow(),
+  clearCell: ()=>{ if (grid[cur.r][cur.c]){ pushUndo(); grid[cur.r][cur.c] = 0; flash('Ventanilla borrada'); render(); } else flash('La ventanilla ya está vacía'); },
   flip: ()=>{ if (mode==='pos'){ flash('Con punto positivo no hace falta voltear la hoja'); return; } clickBtn('flip'); flash(flipped ? 'Lado de lectura' : 'Lado de escritura'); },
   optTr: ()=>{ $('optTr').checked = !$('optTr').checked; render(); flash($('optTr').checked ? (flipped||mode==='pos' ? 'Se muestra lo que dice' : 'Lo que dice se muestra al voltear la hoja') : 'No se muestra lo que dice'); },
   optNum: ()=>{ $('optNum').checked = !$('optNum').checked; render(); persist(); },
@@ -1053,7 +1103,7 @@ const COMMANDS = {
   help: ()=>{ openDialog($('dlgHelp')); $('dlgHelp').scrollTop = 0; },
   signs: ()=>{ openDialog($('dlgHelp')); setTimeout(()=>{ const h = $('hSigns'); h.focus(); h.scrollIntoView({block:'start'}); }, 0); }, keys: ()=>openDialog($('dlgKeys')), about: ()=>openDialog($('dlgAbout'))
 };
-const OPENS = {voicePick:1, signs:1, new:1, open:1, exit:1, paperCustom:1, help:1, keys:1, about:1, mbv:1};
+const OPENS = {insCells:1, voicePick:1, signs:1, new:1, open:1, exit:1, paperCustom:1, help:1, keys:1, about:1, mbv:1};
 function runCmd(cmd){ closeMenus(); if (!OPENS[cmd]) backToSlate(); COMMANDS[cmd](); }
 TOPS.forEach((top, i)=>{
   top.addEventListener('click', ()=>{ top.getAttribute('aria-expanded')==='true' ? (closeMenus(), focusTop(top)) : openMenu(top, 'first'); });
