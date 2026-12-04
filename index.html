@@ -308,8 +308,7 @@ dialog input[type="text"]:focus-visible{outline:2px solid var(--accent);outline-
           <li role="none"><button role="menuitem" tabindex="-1" data-cmd="toSteno"><span class="chk"></span>Transcribir a estenografía…</button></li>
           <li role="none" id="undoStenoItem" hidden><button role="menuitem" tabindex="-1" data-cmd="undoSteno"><span class="chk"></span>Deshacer la transcripción</button></li>
           <li role="separator"></li>
-          <li role="none"><button role="menuitemcheckbox" tabindex="-1" data-cmd="centerTitles" aria-checked="true" id="centerTitlesItem"><span class="chk" aria-hidden="true">✓</span>Centrar los títulos al exportar</button></li>
-          <li role="none"><button role="menuitem" tabindex="-1" data-cmd="expFormat"><span class="chk"></span>Formato al exportar…</button></li>
+          <li role="none"><button role="menuitem" tabindex="-1" data-cmd="expFormat"><span class="chk"></span>Formato de exportación…</button></li>
           <li role="separator"></li>
           <li role="none"><button role="menuitem" tabindex="-1" data-cmd="chkNext" aria-keyshortcuts="F7"><span class="chk"></span>Revisar: problema siguiente<span class="sc">F7</span></button></li>
           <li role="none"><button role="menuitem" tabindex="-1" data-cmd="chkPrev" aria-keyshortcuts="Shift+F7"><span class="chk"></span>Revisar: problema anterior<span class="sc">Mayús+F7</span></button></li>
@@ -452,8 +451,8 @@ dialog input[type="text"]:focus-visible{outline:2px solid var(--accent);outline-
           <li><b>Archivo › Exportar a Word, en tinta (.docx)</b> crea un documento de Word en escritura común para entregar al profesor. Los bloques de Matemáticas salen como <b>ecuaciones de Word</b>: fracciones apiladas, potencias, subíndices, raíces y periodos con su raya; los paréntesis auxiliares no aparecen, porque solo sirven en braille. Los bloques de braille integral y estenografía salen como texto, con la cursiva de los resaltes. Los <b>párrafos</b> se reconocen como en braille: un párrafo empieza con <b>dos celdas en blanco</b> al comienzo de la línea; las líneas que siguen sin sangría se juntan en Word en un texto corrido, y las palabras partidas con guion salen enteras. Una línea con cuatro o más celdas en blanco delante (un título centrado) sale sola y centrada. Arriba puedes poner un título, el nombre del estudiante y la fecha. El botón <b>Escuchar el trabajo</b> lee todo antes de exportar, para comprobarlo. El profesor puede corregirlo en Word y guardarlo como PDF.</li>
           <li><b>Archivo › Exportar a BRF</b> crea un archivo para imprimir en una impresora braille. <b>Exportar a braille Unicode</b> crea un texto con los signos braille.</li>
           <li><b>Exportar a braille ASCII español (.bra)</b> crea un archivo en el formato habitual de la ONCE y <b>Exportar a braille ANSI español (.ban)</b> uno con la tabla ANSI española de la Comisión Braille Española (documento técnico V 1). Ambos se abren y se imprimen con el Visualizador Braille de la ONCE.</li>
-          <li><b>Títulos centrados:</b> al exportar a BRF, braille Unicode, .bra y .ban, toda línea que empieza con <b>cuatro o más celdas en blanco</b> se considera un título y sale centrada en el ancho de la hoja (por ejemplo, 40 celdas en la hoja Perkins o 30 en A4). Basta con escribir el título con cuatro espacios o más delante, sin contar cuántos. La hoja no cambia: sólo el archivo exportado. Si un título ocupa varias líneas, cada una se centra. Para los párrafos deja dos celdas en blanco al comienzo, como siempre; esas líneas no se centran. Si no quieres este comportamiento (por ejemplo, en un poema o una cita con sangría grande), desmarca <b>Edición › Centrar los títulos al exportar</b>.</li>
-          <li><b>Formato al exportar</b> (Edición › Formato al exportar): se escribe normalmente y, al exportar a BRF, braille Unicode, .bra o .ban, el texto se acomoda al ancho de la hoja con las sangrías de las normas de transcripción de la ONCE (Documento técnico B 3-1). <b>Texto con título y párrafos</b>: cada párrafo empieza con dos cajetines en blanco, aunque no se hayan dejado. Un párrafo nuevo empieza donde hay sangría, después de una línea en blanco o tras un punto aparte. <b>Lista o texto numerado</b>: cada elemento empieza en el margen y lo que no cabe sigue en la celda 3. <b>Poesía</b>: cada línea es un verso que empieza en el margen; lo que no cabe sigue en el quinto cajetín. Las palabras partidas con guion se vuelven a unir, y los bloques de Matemáticas y Química se dejan como están. La hoja no cambia: solo el archivo exportado. Para preparar un archivo para imprimir en A4, cambia antes el tamaño de hoja en Formato › Tamaño de hoja.</li>
+          <li><b>Títulos centrados:</b> al exportar a BRF, braille Unicode, .bra y .ban, toda línea que empieza con <b>cuatro o más celdas en blanco</b> se considera un título y sale centrada en el ancho de la hoja (por ejemplo, 40 celdas en la hoja Perkins o 30 en A4). Basta con escribir el título con cuatro espacios o más delante, sin contar cuántos. La hoja no cambia: sólo el archivo exportado. Si un título ocupa varias líneas, cada una se centra. Para los párrafos deja dos celdas en blanco al comienzo, como siempre; esas líneas no se centran. Esto se hace en todos los formatos de <b>Edición › Formato de exportación</b>.</li>
+          <li><b>Formato de exportación</b> (Edición › Formato de exportación): se escribe normalmente y, al exportar a BRF, braille Unicode, .bra o .ban, el texto se acomoda al ancho de la hoja con las sangrías de las normas de transcripción de la ONCE (Documento técnico B 3-1). <b>Texto con título y párrafos</b>: cada párrafo empieza con dos cajetines en blanco, aunque no se hayan dejado. Un párrafo nuevo empieza donde hay sangría, después de una línea en blanco o tras un punto aparte. <b>Lista o texto numerado</b>: cada elemento empieza en el margen y lo que no cabe sigue en la celda 3. <b>Poesía</b>: cada línea es un verso que empieza en el margen; lo que no cabe sigue en el quinto cajetín. Las palabras partidas con guion se vuelven a unir, y los bloques de Matemáticas y Química se dejan como están. La hoja no cambia: solo el archivo exportado. Para preparar un archivo para imprimir en A4, cambia antes el tamaño de hoja en Formato › Tamaño de hoja.</li>
           <li>BRF, .bra y .ban guardan los puntos de cada celda, no el texto: conservan tal cual lo escrito en braille integral, estenografía o matemáticas. Al volver a abrirlos se pierde qué signografía tenía cada bloque; para seguir un trabajo, usa Guardar (.pks).</li>
           <li><b>Formato › Tamaño de hoja</b> elige el papel (hoja braille de la máquina Perkins, A4 o carta), la orientación y las celdas por línea y líneas por hoja. Al elegir un papel se ponen las medidas que caben en él, y puedes ajustarlas a mano para tu impresora braille (el papel pasa a «Personalizado»).</li>
           <li><b>Formato › Orientación vertical</b> (la habitual, por defecto) u <b>Orientación horizontal</b> giran la hoja, como en las opciones de impresión de las impresoras braille: en horizontal las líneas son más largas y caben menos por hoja. Por ejemplo, en A4 vertical caben 30 celdas y 27 líneas, y en horizontal 44 celdas y 18 líneas. La hoja de la Perkins es casi cuadrada y al girarla cambia muy poco (40 × 25 en vertical, 40 × 24 en horizontal).</li>
@@ -2000,9 +1999,9 @@ dialog input[type="text"]:focus-visible{outline:2px solid var(--accent);outline-
   </dialog>
   <dialog id="dlgFormat" aria-labelledby="dlgFormatT" aria-describedby="fmtHelp">
     <form method="dialog">
-      <h2 id="dlgFormatT">Formato al exportar</h2>
+      <h2 id="dlgFormatT">Formato de exportación</h2>
       <label class="field">Formato
-        <select id="fmtStyle"><option value="sheet">Tal como está en la hoja</option><option value="prose">Texto con título y párrafos</option><option value="list">Lista o texto numerado</option><option value="poem">Poesía</option></select>
+        <select id="fmtStyle"><option value="sheet">Tal como está en la hoja, con los títulos centrados</option><option value="prose">Texto con título y párrafos</option><option value="list">Lista o texto numerado</option><option value="poem">Poesía</option></select>
       </label>
       <p id="fmtHelp" aria-live="polite"></p>
       <div class="dlg-btns"><button class="btn" value="cancel">Cancelar</button><button class="btn primary" value="ok">Aceptar</button></div>
@@ -3938,7 +3937,7 @@ const prefs = {};
 let recoverable = null;
 function save(){
   /* Las preferencias se guardan siempre, aunque la hoja tenga todavía el texto de ejemplo */
-  try{ localStorage.setItem(STORE+'-prefs', JSON.stringify({view,showTr,showEmpty,sound,voice,cellSize,volume,grade,contrast,zoom,warnErrors,seqKeys,vibe,centerTitles,exportStyle,voiceName,voiceRate,student:prefs.student||''})); }catch(e){}
+  try{ localStorage.setItem(STORE+'-prefs', JSON.stringify({view,showTr,showEmpty,sound,voice,cellSize,volume,grade,contrast,zoom,warnErrors,seqKeys,vibe,exportStyle,voiceName,voiceRate,student:prefs.student||''})); }catch(e){}
   if (isExample) return;
   try{ localStorage.setItem(STORE, JSON.stringify({lines:doc.lines,lg:doc.lines.map((l,i)=>effGrade(i)),width:doc.width,pageLines:LINES_PER_PAGE,orient:curOrient(),paper:curPaper(),fileName:doc.fileName||'',savedSig:doc.savedSig||'',discarded:!!doc.discarded,prefs:{view,showTr,showEmpty,sound,voice,cellSize,volume,grade,contrast,zoom}})); }catch(e){}
 }
@@ -4728,24 +4727,24 @@ function copy(text, label){
 const BRF_ASCII = " A1B'K2L@CIF/MSP\"E3H9O6R^DJG>NTQ,*5<-U8V.%[$+X!&;:4\\0Z7(_?W]#Y)=";
 /* Títulos centrados al exportar a BRF, Unicode, .bra y .ban: una línea con cuatro o más celdas en blanco delante
    (la misma regla que usan la transcripción a estenografía y la exportación a Word) se centra en el ancho de la hoja.
-   La hoja no cambia; sólo el archivo exportado. Se puede desactivar en Edición › Centrar los títulos al exportar. */
-let centerTitles = true;
-/* ---------- Formato al exportar (Edición › Formato al exportar) ----------
+   La hoja no cambia; sólo el archivo exportado. Se hace en todos los formatos de Edición › Formato de exportación. */
+const centerTitles = true;
+/* ---------- Formato de exportación (Edición › Formato de exportación) ----------
    El usuario escribe normalmente; al exportar (BRF, Unicode, .bra, .ban) el texto se vuelve a acomodar al ancho de la hoja
    (Formato › Tamaño de hoja) con las sangrías del Documento técnico B 3-1 de la ONCE. La hoja no cambia.
    · Texto con título y párrafos: cada párrafo con sangría de dos cajetines (empieza en la celda 3), la haya dejado o no el usuario.
    · Lista o texto numerado: sangría francesa de dos (el número en el margen; lo que no cabe sigue en la celda 3).
    · Poesía: cada verso en el margen; lo que no cabe sigue en el quinto cajetín (doble sangría francesa).
-   Los títulos (cuatro o más celdas en blanco delante) se centran si está activado «Centrar los títulos al exportar».
+   Los títulos (cuatro o más celdas en blanco delante) se centran en todos los formatos.
    Los bloques de Matemáticas y Química se dejan como están en la hoja. Las palabras partidas con guion se vuelven a unir. */
 let exportStyle = 'sheet';
 const FMT_HELP = {
-  sheet: 'El archivo sale tal como está en la hoja. Solo se centran los títulos, si esa opción está activada.',
+  sheet: 'El archivo sale tal como está en la hoja. Solo se centran los títulos: las líneas que empiezan con cuatro o más celdas en blanco.',
   prose: 'Cada párrafo empieza con dos cajetines en blanco, aunque no los hayas dejado, y el texto se acomoda al ancho de la hoja. Un párrafo nuevo empieza donde dejaste sangría, después de una línea en blanco, o tras un punto aparte: una línea que termina en punto y donde aún cabía la palabra siguiente.',
   list: 'Cada elemento que empieza con un número, una letra con paréntesis o un guion va en el margen, y lo que no cabe sigue en la celda 3. El texto que no es parte de la lista se exporta como párrafos.',
   poem: 'Cada línea de la hoja es un verso: empieza en el margen y, si no cabe, sigue en el quinto cajetín. Las líneas en blanco entre estrofas se conservan. Una línea que empieza con uno a tres espacios se toma como continuación del verso anterior.'
 };
-const FMT_NAME = {sheet:'tal como está en la hoja', prose:'texto con título y párrafos', list:'lista o texto numerado', poem:'poesía'};
+const FMT_NAME = {sheet:'tal como está en la hoja, con los títulos centrados', prose:'texto con título y párrafos', list:'lista o texto numerado', poem:'poesía'};
 function centerLine(body, W){ const pad = Math.max(0, Math.floor((W - body.length)/2)); return new Array(pad).fill(0).concat(body); }
 function wrapWords(words, first, rest, W){
   const out = []; let line = new Array(first).fill(0), empty = true;
@@ -4819,8 +4818,6 @@ function exportLines(){
     return new Array(pad).fill(0).concat(body);
   });
 }
-function syncCenterTitles(){ const b = document.getElementById('centerTitlesItem'); if (!b) return;
-  b.setAttribute('aria-checked', centerTitles); b.querySelector('.chk').textContent = centerTitles ? '✓' : ''; }
 function pages(cellToChar, nl, ff){
   let out = '';
   exportLines().forEach((l,i)=>{
@@ -5825,13 +5822,13 @@ function openSize(){
     if (PAPERS[p]) fill(...PAPERS[p][o]); else if (o!==prevO) fill(...rotateSize(+$('width').value, +$('pageLines').value));
     $('dlgSize').dataset.o = o; });
   ['width','pageLines'].forEach(id=>$(id).addEventListener('change', ()=>{ $('paper').value = 'custom'; })); }
-/* ---------- Edición › Formato al exportar ---------- */
+/* ---------- Edición › Formato de exportación ---------- */
 function openFormatDlg(){ $('fmtStyle').value = exportStyle; $('fmtHelp').textContent = FMT_HELP[exportStyle]; openDialog($('dlgFormat')); }
 $('fmtStyle').addEventListener('change', ()=>{ $('fmtHelp').textContent = FMT_HELP[$('fmtStyle').value]; });
 $('dlgFormat').addEventListener('close', ()=>{
   if ($('dlgFormat').returnValue==='ok'){
     exportStyle = $('fmtStyle').value; save();
-    say('Formato al exportar: '+FMT_NAME[exportStyle]+(exportStyle==='sheet' ? '' : ', a '+doc.width+' celdas por línea y '+LINES_PER_PAGE+' líneas por hoja'));
+    say('Formato de exportación: '+FMT_NAME[exportStyle]+(exportStyle==='sheet' ? '' : ', a '+doc.width+' celdas por línea y '+LINES_PER_PAGE+' líneas por hoja'));
   } else say('Cancelado');
   $('dlgFormat').returnValue=''; backToSheet();
 });
@@ -6384,7 +6381,6 @@ const COMMANDS = {
   new: ()=>openDialog($('dlgNew')),
   open: openWork, save: ()=>saveWork(false), saveAs: ()=>saveWork(true),
   chkNext: ()=>gotoProblem(1), chkPrev: ()=>gotoProblem(-1), warnErr: toggleWarn, seqKeys: ()=>setSeqKeys(!seqKeys), vibe: ()=>{ vibe = !vibe; syncVibe(); save(); say(vibe ? 'Vibración activada' : 'Vibración desactivada'); if (vibe) buzz('release'); },
-  centerTitles: ()=>{ centerTitles = !centerTitles; syncCenterTitles(); save(); say(centerTitles ? 'Los títulos se centrarán al exportar' : 'Los títulos se exportarán tal como están en la hoja'); },
   expDocx: openWord, expBrf: exportBRF, expUni: exportUni, expBan: exportBAN, expBra: exportBRA,
   toSteno: openSteno, undoSteno: undoSteno,
   cut: ()=>menuCopy(true), copy: ()=>menuCopy(false), paste: menuPaste, selAll: selectAll, copyBr: copyBraille, find: openFind, findNext: ()=>findAgain(1), findPrev: ()=>findAgain(-1), goPage: openGo,
@@ -6609,7 +6605,7 @@ else if (Array.isArray(doc.lg) && doc.lg.length===doc.lines.length) doc.lines.fo
 else doc.lines.forEach(l=>lgSet(l, grade));
 delete doc.lg;
 syncGradeUI();
-contrast = !!prefs.contrast; if ('warnErrors' in prefs) warnErrors = !!prefs.warnErrors; syncWarnMenu(); if (prefs.seqKeys) setSeqKeys(true, true); if ('vibe' in prefs) vibe = !!prefs.vibe; syncVibe(); if ('centerTitles' in prefs) centerTitles = !!prefs.centerTitles; syncCenterTitles(); if (prefs.zoom>=1 && prefs.zoom<=2) zoom = prefs.zoom;
+contrast = !!prefs.contrast; if ('warnErrors' in prefs) warnErrors = !!prefs.warnErrors; syncWarnMenu(); if (prefs.seqKeys) setSeqKeys(true, true); if ('vibe' in prefs) vibe = !!prefs.vibe; syncVibe();  if (prefs.zoom>=1 && prefs.zoom<=2) zoom = prefs.zoom;
 applyContrast(); applyZoom();
 render();
 setDocTitle();
