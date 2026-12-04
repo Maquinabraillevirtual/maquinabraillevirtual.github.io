@@ -55,9 +55,6 @@ header{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px}
 kbd{font-family:var(--f-mono);font-size:11px;border:1px solid var(--key-edge);border-bottom-width:2px;border-radius:4px;padding:0 4px;background:var(--paper);color:var(--muted)}
 button:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 select{font:inherit;font-size:13px;padding:6px 8px;border-radius:8px;border:1px solid var(--key-edge);background:var(--key);color:var(--ink)}
-.opts{display:flex;flex-wrap:wrap;gap:14px;align-items:center;color:var(--muted);font-size:13px}
-.opts label{display:flex;gap:6px;align-items:center;cursor:pointer}
-.opts input{accent-color:var(--accent)}
 
 /* Hoja */
 .sheet-wrap{background:var(--paper);border:1px solid var(--line);border-radius:6px;box-shadow:0 1px 0 var(--line),0 8px 24px -16px rgba(0,0,0,.35);position:relative;flex:1;min-height:280px;display:flex;flex-direction:column}
@@ -122,8 +119,7 @@ select{font:inherit;font-size:13px;padding:6px 8px;border-radius:8px;border:1px 
   .ink{font-size:19px}
 }
 /* Celulares y tabletas (pantalla angosta o táctil): la aplicación ocupa justo la pantalla; el teclado queda fijo abajo
-   y la hoja usa el espacio que sobra. Las opciones se pliegan detrás del botón «Opciones». */
-.opts-toggle{display:none}
+   y la hoja usa el espacio que sobra. */
 .kb-hidden .keys{display:none}
 @media (max-width:640px), (pointer:coarse){
   body{padding-block:6px}
@@ -138,10 +134,6 @@ select{font:inherit;font-size:13px;padding:6px 8px;border-radius:8px;border:1px 
   .k-mark{min-height:44px}
   .status{font-size:12px;gap:2px 14px}
   .status span:has(#sZoom),.status span:has(#sLast),.status span:has(#sPage){display:none}
-  .opts-toggle{display:inline-flex}
-  .opts.collapsed>label{display:none}
-  .opts kbd{display:none}
-  .opts>span{margin-left:0!important;flex-wrap:wrap}
 }
 /* Celular en horizontal: sin encabezado visible (sigue para el lector de pantalla), menús y opciones en poco alto,
    y las teclas en una sola fila, en el orden de la Perkins */
@@ -150,7 +142,6 @@ select{font:inherit;font-size:13px;padding:6px 8px;border-radius:8px;border:1px 
   .app{gap:5px}
   .menubar{padding:1px}
   .mb{padding:4px 12px}
-  .opts .btn{padding:4px 10px}
   .sheet-wrap{min-height:70px}
   .ink{font-size:18px;line-height:1.45}
   .machine{padding-top:5px}
@@ -319,6 +310,11 @@ dialog input[type="text"]:focus-visible{outline:2px solid var(--accent);outline-
         <ul class="menu" role="menu" id="mView" aria-label="Ver" hidden>
           <li role="none"><button role="menuitemradio" tabindex="-1" data-cmd="viewInk" aria-checked="true"><span class="chk" aria-hidden="true">●</span>Vista en tinta<span class="sc">F2</span></button></li>
           <li role="none"><button role="menuitemradio" tabindex="-1" data-cmd="viewBr" aria-checked="false"><span class="chk" aria-hidden="true"></span>Vista en braille<span class="sc">F2</span></button></li>
+          <li role="none"><button role="menuitemcheckbox" tabindex="-1" data-cmd="showTr" aria-checked="true"><span class="chk" aria-hidden="true">✓</span>Transcripción bajo las celdas</button></li>
+          <li role="none"><button role="menuitemcheckbox" tabindex="-1" data-cmd="showEmpty" aria-checked="true"><span class="chk" aria-hidden="true">✓</span>Mostrar posiciones vacías</button></li>
+          <li role="separator"></li>
+          <li role="none"><button role="menuitem" tabindex="-1" data-cmd="readLine" aria-keyshortcuts="F4"><span class="chk" aria-hidden="true"></span>Leer la línea<span class="sc">F4</span></button></li>
+          <li role="none"><button role="menuitem" tabindex="-1" data-cmd="readAll" aria-keyshortcuts="F8"><span class="chk" aria-hidden="true"></span>Leer toda la hoja<span class="sc">F8</span></button></li>
           <li role="separator"></li>
           <li role="none"><button role="menuitemcheckbox" tabindex="-1" data-cmd="contrast" aria-checked="false" aria-keyshortcuts="Control+Shift+C"><span class="chk" aria-hidden="true"></span>Fondo oscuro y letras blancas<span class="sc">Ctrl+Mayús+C</span></button></li>
           <li role="none"><button role="menuitemcheckbox" tabindex="-1" data-cmd="voice" aria-checked="false" aria-keyshortcuts="Control+Shift+V"><span class="chk" aria-hidden="true"></span>Voz de la aplicación<span class="sc">Ctrl+Mayús+V</span></button></li>
@@ -327,6 +323,9 @@ dialog input[type="text"]:focus-visible{outline:2px solid var(--accent);outline-
           <li role="none"><button role="menuitemcheckbox" tabindex="-1" data-cmd="brCells" aria-checked="false" aria-keyshortcuts="Alt+Shift+L"><span class="chk" aria-hidden="true"></span>Celdas exactas en la línea braille<span class="sc">Alt+Mayús+L</span></button></li>
           <li role="none"><button role="menuitemcheckbox" tabindex="-1" data-cmd="seqKeys" aria-checked="false"><span class="chk" aria-hidden="true"></span>Teclas en pantalla punto por punto</button></li>
           <li role="none" id="vibeItem" hidden><button role="menuitemcheckbox" tabindex="-1" data-cmd="vibe" aria-checked="true"><span class="chk" aria-hidden="true">✓</span>Vibración al escribir</button></li>
+          <li role="separator"></li>
+          <li role="none"><button role="menuitemcheckbox" tabindex="-1" data-cmd="sound" aria-checked="true"><span class="chk" aria-hidden="true">✓</span>Sonido de máquina</button></li>
+          <li role="none"><button role="menuitem" tabindex="-1" data-cmd="volume"><span class="chk" aria-hidden="true"></span>Volumen del sonido…</button></li>
           <li role="separator"></li>
           <li role="none"><button role="menuitem" tabindex="-1" data-cmd="zoomIn" aria-keyshortcuts="Control+Plus"><span class="chk"></span>Aumentar zoom<span class="sc">Ctrl++</span></button></li>
           <li role="none"><button role="menuitem" tabindex="-1" data-cmd="zoomOut" aria-keyshortcuts="Control+Minus"><span class="chk"></span>Reducir zoom<span class="sc">Ctrl+−</span></button></li>
@@ -425,10 +424,11 @@ dialog input[type="text"]:focus-visible{outline:2px solid var(--accent);outline-
         <h4>Ver la hoja</h4>
         <ul>
           <li><b>F2</b> o el menú Ver cambian entre la vista en tinta (letras comunes) y la vista braille (celdas con sus puntos).</li>
-          <li>En la vista braille, debajo de cada celda aparece lo que significa. Los botones <b>A−</b> y <b>A+</b> cambian el tamaño de las celdas.</li>
+          <li>En la vista braille, debajo de cada celda aparece lo que significa. En el menú Ver se puede quitar esa transcripción (Transcripción bajo las celdas) y mostrar u ocultar las posiciones vacías. Para ver las celdas más grandes, usa el zoom.</li>
           <li><b>Ver › Fondo oscuro y letras blancas</b> (Control + Mayúsculas + C) cambia a fondo negro con letras blancas, más cómodo para baja visión.</li>
           <li><b>Control + Más</b> y <b>Control + Menos</b> aumentan o reducen el zoom de 10 en 10, hasta 200 %. <b>Control + 0</b> vuelve al tamaño normal. También están en el menú Ver.</li>
-          <li>La casilla <b>Voz</b> (también en Ver › Voz de la aplicación, o con <b>Control + Mayúsculas + V</b>) hace que la computadora lea en voz alta sin necesidad de un lector de pantalla. En Ver › Voz y velocidad se elige la voz y la velocidad de lectura, con un botón para probarlas; la elección se guarda en cada computadora.</li>
+          <li><b>Ver › Sonido de máquina</b> activa o quita el sonido de las teclas, y <b>Ver › Volumen del sonido</b> lo sube o lo baja.</li>
+          <li><b>Ver › Voz de la aplicación</b> (<b>Control + Mayúsculas + V</b>) hace que la computadora lea en voz alta sin necesidad de un lector de pantalla. En Ver › Voz y velocidad se elige la voz y la velocidad de lectura, con un botón para probarlas; la elección se guarda en cada computadora.</li>
         </ul>
         <h4>Signografía</h4>
         <ul>
@@ -1997,6 +1997,16 @@ dialog input[type="text"]:focus-visible{outline:2px solid var(--accent);outline-
       <div class="dlg-btns"><button class="btn" type="button" id="vTest">Probar la voz</button><button class="btn" value="cancel">Cancelar</button><button class="btn primary" value="ok">Aceptar</button></div>
     </form>
   </dialog>
+  <dialog id="dlgVol" aria-labelledby="dlgVolT" aria-describedby="dlgVolD">
+    <form method="dialog">
+      <h2 id="dlgVolT">Volumen del sonido de máquina</h2>
+      <p id="dlgVolD">Usa las flechas para subir o bajar el volumen; se oye el sonido de la máquina en cada cambio. La elección se guarda en esta computadora.</p>
+      <label class="field">Volumen
+        <input type="range" id="vol" min="0" max="100" step="5" value="80">
+      </label>
+      <div class="dlg-btns"><button class="btn" value="cancel">Cancelar</button><button class="btn primary" value="ok">Aceptar</button></div>
+    </form>
+  </dialog>
   <dialog id="dlgFormat" aria-labelledby="dlgFormatT" aria-describedby="fmtHelp">
     <form method="dialog">
       <h2 id="dlgFormatT">Formato de exportación</h2>
@@ -2090,20 +2100,6 @@ dialog input[type="text"]:focus-visible{outline:2px solid var(--accent);outline-
     </form>
   </dialog>
 
-  <div class="opts collapsed" id="opts">
-    <label><input type="checkbox" id="optTr" checked> Transcripción bajo las celdas</label>
-    <label><input type="checkbox" id="optEmpty" checked> Mostrar posiciones vacías</label>
-    <label><input type="checkbox" id="optSound" checked> Sonido de máquina</label>
-    <label>Volumen <input type="range" id="vol" min="0" max="100" step="5" value="80" aria-label="Volumen del sonido de máquina" style="width:90px"></label>
-    <label><input type="checkbox" id="optVoice" aria-keyshortcuts="Control+Shift+V"> Voz <kbd>Ctrl+Mayús+V</kbd></label>
-    <span style="display:flex;gap:6px;margin-left:auto">
-      <button class="btn opts-toggle" id="optsToggle" aria-expanded="false" aria-controls="opts">Opciones</button>
-      <button class="btn" id="zOut" aria-label="Reducir celdas">A−</button>
-      <button class="btn" id="zIn" aria-label="Ampliar celdas">A+</button>
-      <button class="btn" id="readLine">Leer línea <kbd>F4</kbd></button>
-      <button class="btn" id="readAll">Leer hoja <kbd>F8</kbd></button>
-    </span>
-  </div>
 
   <div class="sheet-wrap">
     <div class="example-note" id="exNote" hidden>Texto de ejemplo. Se borrará cuando empieces a escribir.</div>
@@ -4380,11 +4376,6 @@ function physKeyboard(){
 document.addEventListener('pointerdown', e=>{
   if (e.pointerType!=='mouse' && document.body.classList.contains('kb-hidden')) document.body.classList.remove('kb-hidden');
 }, true);
-/* Celular: botón que muestra u oculta las opciones (transcripción, sonido, volumen, voz) */
-$('optsToggle').addEventListener('click', ()=>{
-  const open = $('opts').classList.toggle('collapsed') === false;
-  $('optsToggle').setAttribute('aria-expanded', open);
-});
 /* ---------- Teclas en pantalla punto por punto ----------
    Para pantallas táctiles que no reconocen varios dedos a la vez (o con VoiceOver o TalkBack, que reciben un toque cada vez):
    cada toque marca o quita un punto, y la celda se escribe con «Marcar celda» o deslizando dos dedos sobre el teclado.
@@ -4686,17 +4677,24 @@ function setView(v){
 /* Tras usar cualquier control, el foco vuelve a la hoja para seguir escribiendo */
 function backToSheet(){ setTimeout(()=>{ try{ focusWrite(); }catch(e){} }, 0); }
 function blurAfter(el, fn){ el.addEventListener('click', e=>{ fn(e); backToSheet(); }); }
-document.querySelectorAll('.opts select, .opts input:not([type=range])').forEach(el=>el.addEventListener('change', backToSheet));   // el volumen se ajusta paso a paso: el foco se queda en él
-$('optTr').addEventListener('change', e=>{ showTr=e.target.checked; e.target.blur(); render(); save(); });
-$('optEmpty').addEventListener('change', e=>{ showEmpty=e.target.checked; e.target.blur(); render(); save(); });
-$('optSound').addEventListener('change', e=>{ sound=e.target.checked; e.target.blur(); if (sound) play('press'); save(); });
+/* Ver › Transcripción bajo las celdas, Mostrar posiciones vacías y Sonido de máquina */
+function syncChk(cmd, on){ const b = document.querySelector('[data-cmd="'+cmd+'"]'); if (b){ b.setAttribute('aria-checked', on); b.querySelector('.chk').textContent = on ? '✓' : ''; } }
+function syncViewOpts(){ syncChk('showTr', showTr); syncChk('showEmpty', showEmpty); syncChk('sound', sound); }
+function toggleShowTr(){ showTr = !showTr; syncViewOpts(); render(); save(); say(showTr ? 'Transcripción bajo las celdas activada' : 'Transcripción bajo las celdas desactivada'); }
+function toggleShowEmpty(){ showEmpty = !showEmpty; syncViewOpts(); render(); save(); say(showEmpty ? 'Posiciones vacías visibles' : 'Posiciones vacías ocultas'); }
+function toggleSound(){ sound = !sound; syncViewOpts(); save(); if (sound){ play('press'); say('Sonido de máquina activado'); } else say('Sonido de máquina desactivado'); }
+/* Ver › Volumen del sonido…: se oye cada cambio; Cancelar deja el volumen como estaba */
+let volBefore = 0.8;
+function openVolDlg(){ volBefore = volume; $('vol').value = String(Math.round(volume*100)); openDialog($('dlgVol')); }
 $('vol').addEventListener('input', e=>{ setVolume(+e.target.value/100); });
-$('vol').addEventListener('change', e=>{ play('press'); save(); });
-$('vol').addEventListener('keydown', e=>{ if (e.key==='Escape' || e.key==='Enter'){ e.preventDefault(); focusWrite(); } });
-$('optVoice').addEventListener('change', e=>{ voice=e.target.checked; e.target.blur(); syncVoiceUI(); if(voice) say('voz activada'); save(); });
+$('vol').addEventListener('change', ()=>{ if (sound) play('press'); });
+$('dlgVol').addEventListener('close', ()=>{
+  if ($('dlgVol').returnValue==='ok'){ setVolume(+$('vol').value/100); save(); say('Volumen '+$('vol').value+' por ciento'+(sound ? '' : '. El sonido de máquina está desactivado')); }
+  else { setVolume(volBefore); say('Cancelado'); }
+  $('dlgVol').returnValue=''; backToSheet();
+});
 /* Voz de la aplicación (síntesis del navegador, sin lector de pantalla): casilla «Voz», Ver › Voz de la aplicación o Control + Mayúsculas + V */
 function syncVoiceUI(){
-  $('optVoice').checked = voice;
   const b = document.querySelector('[data-cmd="voice"]');
   if (b){ b.setAttribute('aria-checked', voice); b.querySelector('.chk').textContent = voice ? '✓' : ''; }
 }
@@ -4705,10 +4703,6 @@ function toggleVoice(){
   if (voice) say('Voz de la aplicación activada');
   else { try{ window.speechSynthesis.cancel(); }catch(e){} announce('Voz de la aplicación desactivada'); flashMsg('Voz desactivada'); }
 }
-blurAfter($('zIn'), ()=>{ cellSize=Math.min(48,cellSize+4); render(); save(); });
-blurAfter($('zOut'), ()=>{ cellSize=Math.max(14,cellSize-4); render(); save(); });
-blurAfter($('readLine'), readLine);
-blurAfter($('readAll'), readAll);
 
 function copy(text, label){
   const done = ()=>flashMsg(label+' copiado');
@@ -6388,6 +6382,7 @@ const COMMANDS = {
   size: openSize, orientV: ()=>setOrient('v'), orientH: ()=>setOrient('h'),
   exit: exitApp, close: closeWork,
   contrast: ()=>toggleContrast(), voice: ()=>toggleVoice(), voicePick: ()=>openVoiceDlg(), expFormat: ()=>openFormatDlg(), brRead: ()=>toggleBrailleMode(), brCells: ()=>toggleBrCells(), zoomIn: ()=>setZoom(+1), zoomOut: ()=>setZoom(-1), zoomReset: ()=>setZoom(0),
+  showTr: toggleShowTr, showEmpty: toggleShowEmpty, sound: toggleSound, volume: openVolDlg, readLine: ()=>readLine(), readAll: ()=>readAll(),
   gIntegral: ()=>setGrade('integral'), gSteno: ()=>setGrade('steno'), gMath: ()=>setGrade('math'), gChem: ()=>setGrade('chem'),
   helpUse: ()=>openHelp('hUse'), helpSR: ()=>openHelp('hSR'), helpKeys: ()=>openHelp('hKeys'), helpSigns: ()=>openHelp('hSigns'), helpMath: ()=>openHelp('hMath'), helpChem: ()=>openHelp('hChem'), helpSteno: ()=>openHelp('hSteno'), helpAbout: ()=>openHelp('hAbout')
 };
@@ -6538,7 +6533,7 @@ function openHelp(id){
 $('dlgHelp').addEventListener('close', ()=>backToSheet());
 function runCmd(cmd){
   closeMenus();
-  const opensDialog = cmd==='expDocx' || cmd==='new' || cmd==='size' || cmd==='exit' || cmd==='open' || cmd==='save' || cmd==='saveAs' || cmd.startsWith('help');
+  const opensDialog = cmd==='expDocx' || cmd==='new' || cmd==='size' || cmd==='exit' || cmd==='open' || cmd==='save' || cmd==='saveAs' || cmd==='volume' || cmd.startsWith('help');
   if (!opensDialog){ try{ focusWrite(); }catch(e){} }
   COMMANDS[cmd]();
   if (!opensDialog) backToSheet();
@@ -6586,15 +6581,13 @@ if ('sound' in prefs) sound = prefs.sound;
 if ('voice' in prefs) voice = prefs.voice;
 if (FMT_HELP[prefs.exportStyle]) exportStyle = prefs.exportStyle;
 if (prefs.voiceName) voiceName = prefs.voiceName; if (+prefs.voiceRate>0) voiceRate = +prefs.voiceRate; pickVoice();
-if (prefs.cellSize) cellSize = prefs.cellSize;
 if (typeof prefs.volume==='number') volume = prefs.volume;
-$('vol').value = String(Math.round(volume*100));
 $('width').value = String(doc.width);
 if (doc.pageLines >= 15 && doc.pageLines <= 40) LINES_PER_PAGE = doc.pageLines;
 $('pageLines').value = String(LINES_PER_PAGE);
 if (!doc.paper) doc.paper = (doc.width===40 && LINES_PER_PAGE===25) ? 'perkins' : 'custom';
 syncOrientMenu();
-$('optTr').checked=showTr; $('optEmpty').checked=showEmpty; $('optSound').checked=sound; $('optVoice').checked=voice; syncVoiceUI();
+syncViewOpts(); syncVoiceUI();
 syncViewMenu();
 /* La aplicación siempre empieza en braille integral, el modo que conoce la mayoría; los trabajos abiertos o recuperados
    conservan la signografía de cada bloque. */
