@@ -3828,7 +3828,45 @@ const translate = cells => Translators[gradeOfCells(cells)](cells);
 function caretGrade(){ try{ return blockGrade(readPos ? readPos.line : doc.lines.length-1); }catch(e){ return grade; } }
 function syncCaretGrade(){ const g = caretGrade(); if (g!==grade){ grade = g; if (typeof syncGradeUI==='function') syncGradeUI(); } }
 /* Lectura con la signografía de cada línea: en matemáticas, lenguaje matemático */
-function speakFor(text, g){ return speakable(g==='math' ? MX.speak(text) : text, true); }
+function speakFor(text, g){ return spellable(speakable(g==='math' ? MX.speak(text) : text, true), g); }
+/* ---------- El abecedario y las letras sueltas se deletrean (como en la Regleta Virtual) ----------
+   La voz no sabe leer «abcdefg»: cuando lo escrito es una serie del abecedario (abc, lmnñ…), un grupo sin vocales (bcd, xyz)
+   o una línea de letras sueltas (a b c d…), se dice el nombre de cada letra: «a, bé, cé, dé…». No se aplica en Matemáticas ni en Química. */
+const ABC = 'abcdefghijklmnñopqrstuvwxyz';
+/* LSEP separa las letras deletreadas: la voz de la aplicación dice cada letra en su propia emisión (si no, algunas voces
+   toman «i.» o «u.» por una abreviatura y la juntan con la letra siguiente); para el lector de pantalla se cambia por un punto */
+const LSEP = '\u0002';
+const plainSep = t => String(t).replace(/\u0002/g, '. ');
+/* con tilde, para que ninguna voz lea «be» o «cu» como en inglés */
+const LNAME = {a:'a',b:'bé',c:'cé',d:'dé',e:'e',f:'efe',g:'gé',h:'hache',i:'i',j:'jota',k:'ka',l:'ele',m:'eme',n:'ene','ñ':'eñe',o:'o',p:'pé',q:'cú',r:'erre',s:'ese',t:'té',u:'u',v:'uve',w:'uve doble',x:'equis',y:'ye',z:'zeta',
+  'á':'a con tilde','é':'e con tilde','í':'i con tilde','ó':'o con tilde','ú':'u con tilde','ü':'u con diéresis'};
+/* las voces de Google leen «bé» como «b con tilde»: con ellas la voz de la aplicación dice los nombres sin tilde */
+const LPLAIN = {'bé':'be','cé':'ce','dé':'de','gé':'ge','pé':'pe','cú':'cu','té':'te'};
+/* abreviaturas sin vocales que se leen como palabra */
+const NOSPELL = new Set(['sr','sres','dr','dres','pdf']);
+function googleVoice(){   /* la voz que el navegador usará para es-ES (la aplicación no elige una voz concreta) */
+  try{ const all = speechSynthesis.getVoices(); const es = all.filter(v=>/^es[-_]ES/i.test(v.lang)); const list = es.length ? es : all.filter(v=>/^es/i.test(v.lang));
+    const v = list.find(v=>v.default) || list[0]; return !!(v && /google/i.test(v.name)); }catch(e){ return false; }
+}
+const spellWord = (w, plainNames) => [...w].map(ch=>{ const l = ch.toLowerCase(); let n = LNAME[l] || ch; if (plainNames && LPLAIN[n]) n = LPLAIN[n]; return ch!==l ? n+' mayúscula' : n; }).join(LSEP);
+/* serie del abecedario: todas las letras seguidas (abc) o, si es más larga, casi todas: así se deletrea también
+   el abecedario con un error (abcdfgh) y se oye qué letra falta o está mal */
+function isAbcRun(w){ const l = [...w.toLowerCase()]; if (l.length<3) return false; let ok = 0;
+  for (let i=1;i<l.length;i++){ const a = ABC.indexOf(l[i-1]), b = ABC.indexOf(l[i]); if (a>=0 && b===a+1) ok++; }
+  return ok===l.length-1 || (l.length>=5 && ok/(l.length-1)>=2/3); }
+const noVowel = w => w.length>=2 && !/[aeiouáéíóúü]/i.test(w) && !NOSPELL.has(w.toLowerCase());
+function spellable(text, g, plainNames){
+  if (!text || g==='math' || g==='chem') return text;
+  const words = text.match(/[a-záéíóúüñ]+/gi) || [];
+  /* \u0001 marca el punto que se añade tras un deletreo: se quita si ya sigue un signo o si es el final */
+  const tidy = t => t.replace(/\u0001(\s*)$/,'$1').replace(/\u0001(\s*[,.;:?!])/g,'$1').replace(/\u0001/g,'.');
+  /* línea de letras sueltas (al menos tres, sin contar «Línea 3:» de F4 y F8): todas se deletrean */
+  const head = (text.match(/^Línea \d+: /)||[''])[0], body = text.slice(head.length), bw = body.match(/[a-záéíóúüñ]+/gi) || [];
+  if (bw.length>=3 && bw.every(w=>w.length===1)) return head + tidy(body.replace(/[a-záéíóúüñ]/gi, ch=>spellWord(ch, plainNames)+'\u0001')).replace(/\.\s+(?=\S)/g, LSEP);   /* también cada letra en su emisión */
+  return tidy(text.replace(/[a-záéíóúüñ]+/gi, w=> isAbcRun(w) || noVowel(w) ? spellWord(w, plainNames)+'\u0001' : w));
+}
+/* la voz de la aplicación: cada letra deletreada en su propia emisión; con voces de Google, nombres sin tilde */
+const voiceParts = t => String(t).split(LSEP).map(x=>x.trim()).filter(Boolean).map(x=> googleVoice() && LPLAIN[x.replace(/ mayúscula$/,'')] ? x.replace(/^\S+/, w=>LPLAIN[w]||w) : x);
 
 /* ---------- Estado ---------- */
 let LINES_PER_PAGE = 25;      // Formato › Tamaño de hoja (se guarda en doc.pageLines)
@@ -4013,14 +4051,14 @@ function pageEndSound(delay){
 function setVolume(v){ volume = v; if (master) master.gain.value = v; }
 /* Todo lo que se dice va al lector de pantalla (región viva) y, si «Voz» está activada, también a la voz del navegador */
 /* say: convierte símbolos a palabras (y en Matemáticas, a lenguaje matemático); sayRaw: mensajes de la aplicación tal cual */
-function say(text, force){ if (!text) return; syncCaretGrade(); sayRaw(speakable(text), force); }
+function say(text, force){ if (!text) return; syncCaretGrade(); sayRaw(spellable(speakable(text), grade), force); }
 function sayRaw(text, force){
   if (!text) return;
   if (sayHook){ sayHook(text); return; }      // la selección captura lo que diría el movimiento para añadir «seleccionado»
   stopReading(true);
-  announce(text, force);
+  announce(plainSep(text), force);
   if (!voice) return;
-  try{ const s = window.speechSynthesis; s.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang='es-ES'; u.rate=1.1; s.speak(u); }catch(e){}
+  try{ const s = window.speechSynthesis; s.cancel(); voiceParts(text).forEach(t=>{ const u = new SpeechSynthesisUtterance(t); u.lang='es-ES'; u.rate=1.1; s.speak(u); }); }catch(e){}
 }
 /* Lectura de toda la hoja (F8) con la voz de la aplicación: línea por línea, para poder detenerla con F8 o Escape */
 let readingAll = false;
@@ -4082,11 +4120,12 @@ function readWordDots(){
 function readAll(){
   if (doc.lines.every(l=>!l.length)){ say('La hoja está vacía'); return; }
   if (stopReading()) return;                                            // F8 otra vez: detener
-  const parts = doc.lines.map((l,i)=>speakFor('Línea '+(i+1)+': '+lineText(l).replace(/[.…]$/,'')+splitNote(i)+'.', blockGrade(i)).replace(/\s+,/g,','));
-  if (!voice){ announce(parts.join(' '), true); return; }
+  let parts = doc.lines.map((l,i)=>speakFor('Línea '+(i+1)+': '+lineText(l).replace(/[.…]$/,'')+splitNote(i)+'.', blockGrade(i)).replace(/\s+,/g,','));
+  if (!voice){ announce(plainSep(parts.join(' ')), true); return; }
   try{
     const s = window.speechSynthesis; s.cancel(); readingAll = true;
     announce('Leyendo la hoja. F8 o Escape para detener', true);
+    parts = parts.flatMap(voiceParts);
     parts.forEach((t,k)=>{ const u = new SpeechSynthesisUtterance(t); u.lang='es-ES'; u.rate=1.1;
       if (k===parts.length-1) u.onend = ()=>{ readingAll = false; };
       s.speak(u); });
