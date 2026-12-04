@@ -322,6 +322,7 @@ dialog input[type="text"]:focus-visible{outline:2px solid var(--accent);outline-
           <li role="separator"></li>
           <li role="none"><button role="menuitemcheckbox" tabindex="-1" data-cmd="contrast" aria-checked="false" aria-keyshortcuts="Control+Shift+C"><span class="chk" aria-hidden="true"></span>Fondo oscuro y letras blancas<span class="sc">Ctrl+Mayús+C</span></button></li>
           <li role="none"><button role="menuitemcheckbox" tabindex="-1" data-cmd="voice" aria-checked="false" aria-keyshortcuts="Control+Shift+V"><span class="chk" aria-hidden="true"></span>Voz de la aplicación<span class="sc">Ctrl+Mayús+V</span></button></li>
+          <li role="none"><button role="menuitem" tabindex="-1" data-cmd="voicePick"><span class="chk" aria-hidden="true"></span>Voz y velocidad…</button></li>
           <li role="none"><button role="menuitemcheckbox" tabindex="-1" data-cmd="brRead" aria-checked="true" aria-keyshortcuts="Alt+L"><span class="chk" aria-hidden="true">✓</span>Mostrar la hoja en la línea braille<span class="sc">Alt+L</span></button></li>
           <li role="none"><button role="menuitemcheckbox" tabindex="-1" data-cmd="brCells" aria-checked="false" aria-keyshortcuts="Alt+Shift+L"><span class="chk" aria-hidden="true"></span>Celdas exactas en la línea braille<span class="sc">Alt+Mayús+L</span></button></li>
           <li role="none"><button role="menuitemcheckbox" tabindex="-1" data-cmd="seqKeys" aria-checked="false"><span class="chk" aria-hidden="true"></span>Teclas en pantalla punto por punto</button></li>
@@ -427,7 +428,7 @@ dialog input[type="text"]:focus-visible{outline:2px solid var(--accent);outline-
           <li>En la vista braille, debajo de cada celda aparece lo que significa. Los botones <b>A−</b> y <b>A+</b> cambian el tamaño de las celdas.</li>
           <li><b>Ver › Fondo oscuro y letras blancas</b> (Control + Mayúsculas + C) cambia a fondo negro con letras blancas, más cómodo para baja visión.</li>
           <li><b>Control + Más</b> y <b>Control + Menos</b> aumentan o reducen el zoom de 10 en 10, hasta 200 %. <b>Control + 0</b> vuelve al tamaño normal. También están en el menú Ver.</li>
-          <li>La casilla <b>Voz</b> (también en Ver › Voz de la aplicación, o con <b>Control + Mayúsculas + V</b>) hace que la computadora lea en voz alta sin necesidad de un lector de pantalla.</li>
+          <li>La casilla <b>Voz</b> (también en Ver › Voz de la aplicación, o con <b>Control + Mayúsculas + V</b>) hace que la computadora lea en voz alta sin necesidad de un lector de pantalla. En Ver › Voz y velocidad se elige la voz y la velocidad de lectura, con un botón para probarlas; la elección se guarda en cada computadora.</li>
         </ul>
         <h4>Signografía</h4>
         <ul>
@@ -1980,6 +1981,19 @@ dialog input[type="text"]:focus-visible{outline:2px solid var(--accent);outline-
         <select id="pageLines"><option>15</option><option>16</option><option>17</option><option>18</option><option>19</option><option>20</option><option>21</option><option>22</option><option>23</option><option>24</option><option selected>25</option><option>26</option><option>27</option><option>28</option><option>29</option><option>30</option><option>31</option><option>32</option><option>33</option><option>34</option><option>35</option></select>
       </label>
       <div class="dlg-btns"><button class="btn" value="cancel">Cancelar</button><button class="btn primary" value="ok">Aceptar</button></div>
+    </form>
+  </dialog>
+  <dialog id="dlgVoice" aria-labelledby="dlgVoiceT" aria-describedby="dlgVoiceD">
+    <form method="dialog">
+      <h2 id="dlgVoiceT">Voz y velocidad</h2>
+      <p id="dlgVoiceD">Voz de la aplicación al leer en voz alta. Cada computadora tiene sus propias voces: elige una en español para que las letras y las palabras se pronuncien bien. La elección se guarda en esta computadora.</p>
+      <label class="field">Voz
+        <select id="vSel"></select>
+      </label>
+      <label class="field">Velocidad
+        <select id="vRate"><option value="0.8">Lenta</option><option value="0.95">Algo lenta</option><option value="1.1">Normal</option><option value="1.25">Algo rápida</option><option value="1.4">Rápida</option></select>
+      </label>
+      <div class="dlg-btns"><button class="btn" type="button" id="vTest">Probar la voz</button><button class="btn" value="cancel">Cancelar</button><button class="btn primary" value="ok">Aceptar</button></div>
     </form>
   </dialog>
   <dialog id="dlgWord" aria-labelledby="dlgWordT" aria-describedby="dlgWordD">
@@ -3844,7 +3858,13 @@ const LNAME = {a:'a',b:'bé',c:'cé',d:'dé',e:'e',f:'efe',g:'gé',h:'hache',i:'
 const LPLAIN = {'bé':'be','cé':'ce','dé':'de','gé':'ge','pé':'pe','cú':'cu','té':'te'};
 /* abreviaturas sin vocales que se leen como palabra */
 const NOSPELL = new Set(['sr','sres','dr','dres','pdf']);
-function googleVoice(){   /* la voz que el navegador usará para es-ES (la aplicación no elige una voz concreta) */
+/* Ver › Voz y velocidad: la voz elegida en esta computadora (si no hay, la del navegador para español de España) */
+let voiceName = '', voiceRate = 1.1, esVoice = null, testVoice = null;
+function pickVoice(){ esVoice = null; try{ if (voiceName) esVoice = speechSynthesis.getVoices().find(v=>v.name===voiceName) || null; }catch(e){} }
+if ('speechSynthesis' in window){ try{ speechSynthesis.addEventListener('voiceschanged', pickVoice); }catch(e){} }
+function utter(text, v){ v = v || esVoice; const u = new SpeechSynthesisUtterance(text); u.lang = v ? v.lang : 'es-ES'; if (v) u.voice = v; u.rate = voiceRate; return u; }
+function googleVoice(){   /* ¿es de Google la voz que se usa? */
+  const t = testVoice || esVoice; if (t) return /google/i.test(t.name);
   try{ const all = speechSynthesis.getVoices(); const es = all.filter(v=>/^es[-_]ES/i.test(v.lang)); const list = es.length ? es : all.filter(v=>/^es/i.test(v.lang));
     const v = list.find(v=>v.default) || list[0]; return !!(v && /google/i.test(v.name)); }catch(e){ return false; }
 }
@@ -3866,7 +3886,8 @@ function spellable(text, g, plainNames){
   return tidy(text.replace(/[a-záéíóúüñ]+/gi, w=> isAbcRun(w) || noVowel(w) ? spellWord(w, plainNames)+'\u0001' : w));
 }
 /* la voz de la aplicación: cada letra deletreada en su propia emisión; con voces de Google, nombres sin tilde */
-const voiceParts = t => String(t).split(LSEP).map(x=>x.trim()).filter(Boolean).map(x=> googleVoice() && LPLAIN[x.replace(/ mayúscula$/,'')] ? x.replace(/^\S+/, w=>LPLAIN[w]||w) : x);
+const voiceParts = t => { const g = googleVoice(), parts = String(t).split(LSEP).map(x=>x.trim()).filter(Boolean);
+  return parts.length<2 || !g ? parts : parts.map(x=>x.replace(/(^|\s)(bé|cé|dé|gé|pé|cú|té)(?=( mayúscula)?[.,;:!?]?$)/, (a,sp,w)=>sp+LPLAIN[w])); };
 
 /* ---------- Estado ---------- */
 let LINES_PER_PAGE = 25;      // Formato › Tamaño de hoja (se guarda en doc.pageLines)
@@ -3905,7 +3926,7 @@ const prefs = {};
 let recoverable = null;
 function save(){
   /* Las preferencias se guardan siempre, aunque la hoja tenga todavía el texto de ejemplo */
-  try{ localStorage.setItem(STORE+'-prefs', JSON.stringify({view,showTr,showEmpty,sound,voice,cellSize,volume,grade,contrast,zoom,warnErrors,seqKeys,vibe,centerTitles,student:prefs.student||''})); }catch(e){}
+  try{ localStorage.setItem(STORE+'-prefs', JSON.stringify({view,showTr,showEmpty,sound,voice,cellSize,volume,grade,contrast,zoom,warnErrors,seqKeys,vibe,centerTitles,voiceName,voiceRate,student:prefs.student||''})); }catch(e){}
   if (isExample) return;
   try{ localStorage.setItem(STORE, JSON.stringify({lines:doc.lines,lg:doc.lines.map((l,i)=>effGrade(i)),width:doc.width,pageLines:LINES_PER_PAGE,orient:curOrient(),paper:curPaper(),fileName:doc.fileName||'',savedSig:doc.savedSig||'',discarded:!!doc.discarded,prefs:{view,showTr,showEmpty,sound,voice,cellSize,volume,grade,contrast,zoom}})); }catch(e){}
 }
@@ -4058,7 +4079,7 @@ function sayRaw(text, force){
   stopReading(true);
   announce(plainSep(text), force);
   if (!voice) return;
-  try{ const s = window.speechSynthesis; s.cancel(); voiceParts(text).forEach(t=>{ const u = new SpeechSynthesisUtterance(t); u.lang='es-ES'; u.rate=1.1; s.speak(u); }); }catch(e){}
+  try{ const s = window.speechSynthesis; s.cancel(); voiceParts(text).forEach(t=>s.speak(utter(t))); }catch(e){}
 }
 /* Lectura de toda la hoja (F8) con la voz de la aplicación: línea por línea, para poder detenerla con F8 o Escape */
 let readingAll = false;
@@ -4126,7 +4147,7 @@ function readAll(){
     const s = window.speechSynthesis; s.cancel(); readingAll = true;
     announce('Leyendo la hoja. F8 o Escape para detener', true);
     parts = parts.flatMap(voiceParts);
-    parts.forEach((t,k)=>{ const u = new SpeechSynthesisUtterance(t); u.lang='es-ES'; u.rate=1.1;
+    parts.forEach((t,k)=>{ const u = utter(t);
       if (k===parts.length-1) u.onend = ()=>{ readingAll = false; };
       s.speak(u); });
   }catch(e){ readingAll = false; }
@@ -5713,6 +5734,34 @@ function openSize(){
     if (PAPERS[p]) fill(...PAPERS[p][o]); else if (o!==prevO) fill(...rotateSize(+$('width').value, +$('pageLines').value));
     $('dlgSize').dataset.o = o; });
   ['width','pageLines'].forEach(id=>$(id).addEventListener('change', ()=>{ $('paper').value = 'custom'; })); }
+/* ---------- Ver › Voz y velocidad ---------- */
+function openVoiceDlg(){
+  const sel = $('vSel'); sel.innerHTML = ''; let all = [];
+  try{ all = speechSynthesis.getVoices(); }catch(e){}
+  const es = all.filter(v=>/^es/i.test(v.lang)), other = all.filter(v=>!/^es/i.test(v.lang));
+  const add = (grp, value, text)=>{ const o = document.createElement('option'); o.value = value; o.textContent = text; grp.appendChild(o); };
+  add(sel, '', 'La del navegador (español de España)');
+  const g1 = document.createElement('optgroup'); g1.label = 'En español'; es.forEach(v=>add(g1, v.name, v.name.replace(/^Microsoft /,'')+' ('+v.lang+')')); if (es.length) sel.appendChild(g1);
+  const g2 = document.createElement('optgroup'); g2.label = 'Otros idiomas (pronuncian mal el español)'; other.forEach(v=>add(g2, v.name, v.name.replace(/^Microsoft /,'')+' ('+v.lang+')')); if (other.length) sel.appendChild(g2);
+  sel.value = esVoice ? esVoice.name : '';
+  $('vRate').value = String(voiceRate); if (!$('vRate').value) $('vRate').value = '1.1';
+  if (!('speechSynthesis' in window)) say('Este navegador no tiene voz');
+  openDialog($('dlgVoice'));
+}
+$('vTest').addEventListener('click', ()=>{
+  try{ const v = speechSynthesis.getVoices().find(v=>v.name===$('vSel').value) || null, old = voiceRate;
+    speechSynthesis.cancel(); testVoice = v;
+    voiceParts(spellable('abcdefghij pq uv. Hola, me llamo Ana.', 'integral')).forEach(t=>{ voiceRate = +$('vRate').value || 1.1; speechSynthesis.speak(utter(t, v)); });
+    testVoice = null; voiceRate = old; }catch(e){ testVoice = null; announce('Este navegador no tiene voz', true); }
+});
+$('dlgVoice').addEventListener('close', ()=>{
+  try{ speechSynthesis.cancel(); }catch(e){}
+  if ($('dlgVoice').returnValue==='ok'){
+    voiceName = $('vSel').value; voiceRate = +$('vRate').value || 1.1; pickVoice(); save();
+    say('Voz: '+(esVoice ? esVoice.name.replace(/^Microsoft /,'') : 'la del navegador')+', velocidad '+$('vRate').selectedOptions[0].textContent.toLowerCase()+(voice ? '' : '. La voz de la aplicación está desactivada: actívala con Control + Mayúsculas + V'));
+  } else say('Cancelado');
+  $('dlgVoice').returnValue=''; backToSheet();
+});
 $('dlgSize').addEventListener('close', ()=>{
   if ($('dlgSize').returnValue==='ok'){
     const paper = $('paper').value, o = $('orient').value;
@@ -6241,7 +6290,7 @@ const COMMANDS = {
   viewInk: ()=>setView('ink'), viewBr: ()=>setView('braille'),
   size: openSize, orientV: ()=>setOrient('v'), orientH: ()=>setOrient('h'),
   exit: exitApp, close: closeWork,
-  contrast: ()=>toggleContrast(), voice: ()=>toggleVoice(), brRead: ()=>toggleBrailleMode(), brCells: ()=>toggleBrCells(), zoomIn: ()=>setZoom(+1), zoomOut: ()=>setZoom(-1), zoomReset: ()=>setZoom(0),
+  contrast: ()=>toggleContrast(), voice: ()=>toggleVoice(), voicePick: ()=>openVoiceDlg(), brRead: ()=>toggleBrailleMode(), brCells: ()=>toggleBrCells(), zoomIn: ()=>setZoom(+1), zoomOut: ()=>setZoom(-1), zoomReset: ()=>setZoom(0),
   gIntegral: ()=>setGrade('integral'), gSteno: ()=>setGrade('steno'), gMath: ()=>setGrade('math'), gChem: ()=>setGrade('chem'),
   helpUse: ()=>openHelp('hUse'), helpSR: ()=>openHelp('hSR'), helpKeys: ()=>openHelp('hKeys'), helpSigns: ()=>openHelp('hSigns'), helpMath: ()=>openHelp('hMath'), helpChem: ()=>openHelp('hChem'), helpSteno: ()=>openHelp('hSteno'), helpAbout: ()=>openHelp('hAbout')
 };
@@ -6438,6 +6487,7 @@ if ('showTr' in prefs) showTr = prefs.showTr;
 if ('showEmpty' in prefs) showEmpty = prefs.showEmpty;
 if ('sound' in prefs) sound = prefs.sound;
 if ('voice' in prefs) voice = prefs.voice;
+if (prefs.voiceName) voiceName = prefs.voiceName; if (+prefs.voiceRate>0) voiceRate = +prefs.voiceRate; pickVoice();
 if (prefs.cellSize) cellSize = prefs.cellSize;
 if (typeof prefs.volume==='number') volume = prefs.volume;
 $('vol').value = String(Math.round(volume*100));
