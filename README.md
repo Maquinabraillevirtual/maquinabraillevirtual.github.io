@@ -1,3 +1,5 @@
+> **Nueva dirección:** la Máquina Braille Virtual está ahora en https://tecnologia-accesible.github.io/maquina-braille/ y la Regleta en https://tecnologia-accesible.github.io/regleta-braille/
+
 # Máquina Braille Virtual
 
 Escritura braille a seis teclas en el navegador: braille integral, estenografía y matemáticas,
