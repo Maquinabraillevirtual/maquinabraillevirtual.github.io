@@ -196,6 +196,11 @@ dialog{border:1px solid var(--key-edge);border-radius:10px;background:var(--pape
 dialog::backdrop{background:rgba(10,14,18,.45)}
 dialog h2{font-size:18px;margin:0 0 12px}
 dialog p{margin:0 0 14px}
+#fmtBlocks{max-height:55vh;overflow:auto;margin:0 0 12px}
+#fmtBlocks fieldset{border:1px solid var(--key-edge);border-radius:8px;margin:0 0 10px;padding:8px 12px}
+#fmtBlocks legend{font-size:14px;padding:0 4px}
+#fmtBlocks .field{margin:4px 0}
+#fmtBlocks .esp{display:flex;gap:8px;align-items:center;font-size:15px;margin:4px 0}
 dialog .field{display:flex;justify-content:space-between;align-items:center;gap:16px;margin:0 0 12px;font-size:15px}
 .dlg-btns{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
 .btn.primary{background:var(--accent);color:var(--paper);border-color:var(--accent);font-weight:700}
@@ -458,6 +463,7 @@ dialog input[type="text"]:focus-visible{outline:2px solid var(--accent);outline-
               <li><b>Título centrado y sangría de primera línea:</b> cada párrafo empieza con dos cajetines en blanco, aunque no se hayan dejado, y el texto se acomoda al ancho de la hoja. Un párrafo nuevo empieza donde hay sangría, después de una línea en blanco o tras un punto aparte (una línea que termina en punto y en la que todavía cabía la palabra siguiente).</li>
               <li><b>Texto numerado:</b> cada elemento que empieza con un número, una letra con paréntesis o un guion va en el margen, y lo que no cabe sigue en la celda 3 (sangría francesa). El texto que no es parte de la lista, como una consigna, sale como párrafo.</li>
               <li><b>Poesía:</b> cada línea de la hoja es un verso que empieza en el margen; lo que no cabe sigue en el quinto cajetín. Las líneas en blanco entre estrofas se conservan. Una línea que empieza con uno a tres espacios se toma como continuación del verso anterior.</li>
+              <li><b>Por bloques:</b> para textos mixtos, como un cuento con un poema o una carta dentro. Un bloque es un grupo de líneas separado de los demás por una línea en blanco. El diálogo muestra cada bloque con su número, sus líneas y su comienzo, y para cada uno se elige el formato (sangría de primera línea, texto numerado, poesía o sin formato) y si lleva <b>sangría española</b>: todo el bloque corrido dos cajetines, como en las citas y las cartas. Combinada con los otros formatos, el párrafo empieza en la celda 5 y sigue en la 3; el elemento numerado empieza en la 3 y sigue en la 5; el verso empieza en la 3 y sigue en la 7. La Máquina propone un formato para cada bloque (texto numerado si hay líneas que empiezan con número, poesía si las líneas se cortan antes del final sin terminar en punto) y solo hay que cambiar lo que no esté bien. Lo elegido se guarda con el trabajo (.mbv).</li>
             </ul>
             En todos los formatos los títulos se centran, las palabras partidas con guion se vuelven a unir y los bloques de Matemáticas y Química se dejan como están. Para preparar un archivo para imprimir en A4, cambia antes el tamaño de hoja en Formato › Tamaño de hoja: el texto se acomoda a ese ancho.</li>
           <li>BRF, .bra y .ban guardan los puntos de cada celda, no el texto: conservan tal cual lo escrito en braille integral, estenografía o matemáticas. Al volver a abrirlos se pierde qué signografía tenía cada bloque; para seguir un trabajo, usa Guardar (.pks).</li>
@@ -2018,8 +2024,9 @@ dialog input[type="text"]:focus-visible{outline:2px solid var(--accent);outline-
     <form method="dialog">
       <h2 id="dlgFormatT">Formato de exportación</h2>
       <label class="field">Formato
-        <select id="fmtStyle"><option value="sheet">Sin formato</option><option value="prose">Título centrado y sangría de primera línea</option><option value="list">Texto numerado</option><option value="poem">Poesía</option></select>
+        <select id="fmtStyle"><option value="sheet">Sin formato</option><option value="prose">Título centrado y sangría de primera línea</option><option value="list">Texto numerado</option><option value="poem">Poesía</option><option value="blocks">Por bloques</option></select>
       </label>
+      <div id="fmtBlocks" hidden></div>
       <div class="dlg-btns"><button class="btn" value="cancel">Cancelar</button><button class="btn primary" value="ok">Aceptar</button></div>
     </form>
   </dialog>
@@ -3941,7 +3948,7 @@ function save(){
   /* Las preferencias se guardan siempre, aunque la hoja tenga todavía el texto de ejemplo */
   try{ localStorage.setItem(STORE+'-prefs', JSON.stringify({view,showTr,showEmpty,sound,voice,cellSize,volume,grade,contrast,zoom,warnErrors,seqKeys,vibe,exportStyle,voiceName,voiceRate,student:prefs.student||''})); }catch(e){}
   if (isExample) return;
-  try{ localStorage.setItem(STORE, JSON.stringify({lines:doc.lines,lg:doc.lines.map((l,i)=>effGrade(i)),width:doc.width,pageLines:LINES_PER_PAGE,orient:curOrient(),paper:curPaper(),fileName:doc.fileName||'',savedSig:doc.savedSig||'',discarded:!!doc.discarded,prefs:{view,showTr,showEmpty,sound,voice,cellSize,volume,grade,contrast,zoom}})); }catch(e){}
+  try{ localStorage.setItem(STORE, JSON.stringify({lines:doc.lines,lg:doc.lines.map((l,i)=>effGrade(i)),width:doc.width,pageLines:LINES_PER_PAGE,orient:curOrient(),paper:curPaper(),fileName:doc.fileName||'',savedSig:doc.savedSig||'',bf:doc.blockFmt||{},fmtDirty:!!doc.fmtDirty,discarded:!!doc.discarded,prefs:{view,showTr,showEmpty,sound,voice,cellSize,volume,grade,contrast,zoom}})); }catch(e){}
 }
 
 /* ---------- Audio: sonidos reales grabados de una Perkins ---------- */
@@ -4744,7 +4751,44 @@ const FMT_HELP = {
   list: 'Cada elemento que empieza con un número, una letra con paréntesis o un guion va en el margen, y lo que no cabe sigue en la celda 3. El texto que no es parte de la lista se exporta como párrafos.',
   poem: 'Cada línea de la hoja es un verso: empieza en el margen y, si no cabe, sigue en el quinto cajetín. Las líneas en blanco entre estrofas se conservan. Una línea que empieza con uno a tres espacios se toma como continuación del verso anterior.'
 };
-const FMT_NAME = {sheet:'sin formato', prose:'título centrado y sangría de primera línea', list:'texto numerado', poem:'poesía'};
+const FMT_NAME = {sheet:'sin formato', prose:'título centrado y sangría de primera línea', list:'texto numerado', poem:'poesía', blocks:'por bloques'};
+/* ---------- Por bloques ----------
+   Un bloque es un grupo de líneas separado por líneas en blanco. A cada bloque se le elige un formato y, si se quiere,
+   sangría española (todo el bloque corrido dos cajetines: B 3-1 de la ONCE). La elección se guarda con el trabajo (.mbv),
+   unida al comienzo del bloque, así que sobrevive a cambios en otras partes del texto. Si no hay elección, se propone una. */
+const BLOCK_NAME = {prose:'Sangría de primera línea', list:'Texto numerado', poem:'Poesía', sheet:'Sin formato'};
+const FMT_ITEM = /^\s*(\d+[.)º°-]?|[a-zñ]\)|[-•*–])\s/i, FMT_END = /[.!?:…»”")\]]$/;
+const lineLead = l => { let k = 0; while (k<l.length && l[k]===0) k++; return k; };
+const lineEnd = l => { let e = l.length; while (e>0 && l[e-1]===0) e--; return e; };
+function writeWidth(){ const W = doc.width, longest = Math.max(0, ...doc.lines.map(lineEnd)); return longest>W ? Math.max(longest, 40) : W; }
+function docBlocks(){
+  const L = doc.lines, out = [], seen = {}; let i = 0;
+  while (i<L.length){
+    if (lineLead(L[i])===L[i].length){ i++; continue; }
+    let j = i; while (j+1<L.length && lineLead(L[j+1])<L[j+1].length) j++;
+    const first = inkLine(L[i]).s.replace(/\s+/g,' ').trim();
+    let sig = first.slice(0,40).trim(); seen[sig] = (seen[sig]||0)+1; if (seen[sig]>1) sig += '#'+seen[sig];
+    out.push({from:i, to:j, sig, preview:first.length>40 ? first.slice(0,40)+'…' : first});
+    i = j+1;
+  }
+  return out;
+}
+function suggestStyle(b){
+  const L = doc.lines, SW = writeWidth(), idx = [];
+  for (let i=b.from;i<=b.to;i++){ const g = blockGrade(i); if (lineLead(L[i])<4 && g!=='math' && g!=='chem') idx.push(i); }
+  if (!idx.length) return 'prose';
+  if (idx.some(i=>FMT_ITEM.test(inkLine(L[i]).s.trim()))) return 'list';
+  if (idx.length<2) return 'prose';
+  let early = 0;
+  for (let k=0;k<idx.length-1;k++){
+    const a = L[idx[k]], n = L[idx[k]+1]; if (!n || idx[k]+1!==idx[k+1]) continue;
+    const sp = lineSplit(idx[k]); if (sp && (sp.kind==='word' || sp.kind==='compound')) continue;
+    const nl = lineLead(n), nw = (()=>{ let e = nl; while (e<n.length && n[e]!==0) e++; return e-nl; })();
+    if (nl===0 && lineEnd(a)+1+nw <= SW && !/[.!?…]$/.test(inkLine(a).s.trim())) early++;
+  }
+  return early*2 >= idx.length-1 ? 'poem' : 'prose';
+}
+function blockChoice(b){ const f = (doc.blockFmt||{})[b.sig]; return f && BLOCK_NAME[f.s] ? f : {s:suggestStyle(b), e:false}; }
 function centerLine(body, W){ const pad = Math.max(0, Math.floor((W - body.length)/2)); return new Array(pad).fill(0).concat(body); }
 function wrapWords(words, first, rest, W){
   const out = []; let line = new Array(first).fill(0), empty = true;
@@ -4763,6 +4807,9 @@ function wrapWords(words, first, rest, W){
 }
 function formattedLines(style){
   const W = doc.width, L = doc.lines, units = []; let cur = null;
+  /* formato y sangría española de cada línea: el mismo para todo el texto, o el de su bloque */
+  const per = new Array(L.length).fill(null);
+  if (style==='blocks') docBlocks().forEach(b=>{ const c = blockChoice(b); for (let i=b.from;i<=b.to;i++) per[i] = c; });
   /* ancho con que se escribió (puede ser mayor que el de la hoja si se cambió el tamaño después): para saber si cabía la palabra siguiente */
   const longest = Math.max(0, ...L.map(l=>{ let e = l.length; while (e>0 && l[e-1]===0) e--; return e; }));
   const SW = longest>W ? Math.max(longest, 40) : W;      /* si hay líneas más largas que la hoja, se escribió en otra medida (casi siempre 40) */
@@ -4771,11 +4818,13 @@ function formattedLines(style){
   for (let i=0;i<L.length;i++){
     const l = L[i]; let lead = 0; while (lead<l.length && l[lead]===0) lead++;
     if (lead===l.length){ units.push({type:'blank'}); cur = null; continue; }
+    const st = per[i] ? per[i].s : style, esp = !!(per[i] && per[i].e);
+    if (st==='sheet'){ units.push(lead>=4 ? {type:'title', cells:l.slice(lead, lineEnd(l))} : {type:'raw', cells:esp ? [0,0].concat(l) : l}); cur = null; continue; }
     const g = blockGrade(i);
     if (g==='math' || g==='chem'){ units.push({type:'raw', cells:l}); cur = null; continue; }
     let end = l.length; while (end>lead && l[end-1]===0) end--;
     const body = l.slice(lead, end);
-    if (lead>=4){ units.push({type:'title', cells:body, raw:l}); cur = null; continue; }
+    if (lead>=4){ units.push({type:'title', cells:body}); cur = null; continue; }
     const ws = words(body), ink = inkLine(l).s.trim();
     /* continuación de una palabra partida con guion al final de la línea anterior */
     const sp = i>0 && cur ? lineSplit(i-1) : null;
@@ -4784,15 +4833,15 @@ function formattedLines(style){
     else {
       let start;
       if (!cur) start = true;
-      else if (style==='poem') start = !(lead>=1);
-      else if (style==='list' && ITEM.test(ink)) start = true;
-      else if (style==='list' && cur.type==='item') start = false;
+      else if (st==='poem') start = !(lead>=1);
+      else if (st==='list' && ITEM.test(ink)) start = true;
+      else if (st==='list' && cur.type==='item') start = false;
       else {
         const prev = L[i-1]; let pe = prev.length; while (pe>0 && prev[pe-1]===0) pe--;
         const prevInk = inkLine(prev).s.trim();
         start = lead>=1 || (END.test(prevInk) && pe + 1 + (ws[0] ? ws[0].length : 0) <= SW);
       }
-      if (start){ cur = {type: style==='poem' ? 'verse' : (style==='list' && ITEM.test(ink)) ? 'item' : 'para', words:[]}; units.push(cur); }
+      if (start){ cur = {type: st==='poem' ? 'verse' : (st==='list' && ITEM.test(ink)) ? 'item' : 'para', esp, words:[]}; units.push(cur); }
     }
     cur.words.push(...ws);
   }
@@ -4800,10 +4849,11 @@ function formattedLines(style){
   units.forEach(u=>{
     if (u.type==='blank') out.push([]);
     else if (u.type==='raw') out.push(u.cells);
-    else if (u.type==='title') out.push(...(centerTitles ? (u.cells.length<=W ? [centerLine(u.cells, W)] : wrapWords(words(u.cells), 0, 0, W).map(x=>centerLine(x.filter((c,k)=>k>=x.findIndex(c=>c!==0)), W))) : [u.raw]));
-    else if (u.type==='para') out.push(...wrapWords(u.words, 2, 0, W));
-    else if (u.type==='item') out.push(...wrapWords(u.words, 0, 2, W));
-    else if (u.type==='verse') out.push(...wrapWords(u.words, 0, 4, W));
+    else if (u.type==='title') out.push(...(u.cells.length<=W ? [centerLine(u.cells, W)] : wrapWords(words(u.cells), 0, 0, W).map(x=>centerLine(x.slice(lineLead(x)), W))));
+    else { const o = u.esp ? 2 : 0;            /* sangría española: todo corrido dos cajetines */
+      if (u.type==='para') out.push(...wrapWords(u.words, o+2, o, W));
+      else if (u.type==='item') out.push(...wrapWords(u.words, o, o+2, W));
+      else if (u.type==='verse') out.push(...wrapWords(u.words, o, o+4, W)); }
   });
   return out;
 }
@@ -5215,14 +5265,15 @@ const PKS_EXT = '.mbv';
 const WIDTHS = [28,30,32,34,36,38,40,42,44,46,48];
 let fileHandle = null;
 const sigOf = () => JSON.stringify(doc.lines);
-function isDirty(){ return !isExample && doc.lines.some(l=>l.length) && sigOf() !== (doc.savedSig||''); }
+function isDirty(){ return !isExample && doc.lines.some(l=>l.length) && (sigOf() !== (doc.savedSig||'') || !!doc.fmtDirty); }
 function cleanName(n){ return (n||'').replace(/(\.(pks|mbv))?\.(pks|mbv|json|brf|brl|bra|ban|txt)$/i,'').replace(/[\\/:*?"<>|\u0000-\u001f]/g,'').replace(/\s+/g,' ').trim().slice(0,80) || 'trabajo'; }
 function setDocTitle(){ document.title = (doc.fileName ? doc.fileName+' — ' : '') + 'Máquina Braille Virtual'; }
-function markSaved(name){ doc.fileName = name; doc.savedSig = sigOf(); save(); setDocTitle(); }
+function markSaved(name){ doc.fileName = name; doc.savedSig = sigOf(); doc.fmtDirty = false; save(); setDocTitle(); }
 function toPKS(name){
   return JSON.stringify({formato:'maquina-braille-virtual', version:1, titulo:name||doc.fileName||'', signografia:blockGrade(0),
     signografias: doc.lines.map((l,i)=>effGrade(i)),
     ancho:doc.width, lineasPorHoja:LINES_PER_PAGE, orientacion:ORIENT_NAME[curOrient()], papel:curPaper(), guardado:new Date().toISOString(),
+    formatos: doc.blockFmt && Object.keys(doc.blockFmt).length ? doc.blockFmt : undefined,
     lineas: doc.lines.map(l=>l.map(UNI).join(''))}, null, 1);
 }
 const canPickFiles = () => !dl && window.self===window.top;
@@ -5287,7 +5338,7 @@ function parsePKS(text){
   const lines = o.lineas.map(s=>[...String(s)].map(cellOfUni).filter(c=>c>=0));
   const longest = Math.max(0, ...lines.map(l=>l.length));
   const width = +o.ancho>=20 && +o.ancho<=48 && longest <= +o.ancho ? +o.ancho : fitWidth(lines);
-  return {kind:'pks', lines, width, grade: Translators[o.signografia] ? o.signografia : null,
+  return {kind:'pks', lines, width, blockFmt: o.formatos && typeof o.formatos==='object' ? o.formatos : null, grade: Translators[o.signografia] ? o.signografia : null,
     grades: Array.isArray(o.signografias) && o.signografias.length===lines.length ? o.signografias : null, pageLines: (+o.lineasPorHoja>=15 && +o.lineasPorHoja<=40) ? +o.lineasPorHoja : null, orient: o.orientacion==='horizontal' ? 'h' : 'v', paper: PAPERS[o.papel] ? o.papel : (o.papel ? 'custom' : null)};
 }
 function splitLines(text){ const ls = text.replace(/\f/g,'').split(/\r?\n/); while (ls.length>1 && ls[ls.length-1]==='') ls.pop(); return ls; }
@@ -5319,7 +5370,7 @@ async function loadFile(f, handle){
   if (!res){ flashMsg('Archivo no reconocido'); say('El archivo no es un trabajo de la Máquina Braille Virtual ni un archivo braille'); return backToSheet(); }
   isExample = false; clearSel();
   doc.lines = res.lines.length ? res.lines : [[]];
-  doc.width = res.width;
+  doc.width = res.width; doc.blockFmt = res.blockFmt || {}; doc.fmtDirty = false;
   if (res.pageLines){ LINES_PER_PAGE = res.pageLines; doc.pageLines = res.pageLines; }
   doc.orient = res.orient || 'v'; doc.paper = res.paper || (res.kind==='pks' && !res.orient ? 'perkins' : 'custom');
   if (doc.paper==='perkins' && (doc.width!==40 || LINES_PER_PAGE!==25) && curOrient()==='v') doc.paper = 'custom';
@@ -5751,7 +5802,7 @@ $('dlgSteno').addEventListener('close', ()=>{
   backToSheet();
 });
 function blankSheet(){
-  isExample=false; doc.lines=[[]]; lgSet(doc.lines[0], grade); doc.fileName=''; doc.savedSig=''; doc.discarded=false; fileHandle=null; readPos=null;
+  isExample=false; doc.lines=[[]]; lgSet(doc.lines[0], grade); doc.blockFmt={}; doc.fmtDirty=false; doc.fileName=''; doc.savedSig=''; doc.discarded=false; fileHandle=null; readPos=null;
   stenoUndo=null; const u=document.getElementById('undoStenoItem'); if (u) u.hidden=true;
   setDocTitle(); clearSel(); $('sLast').textContent='—'; render(); save();
 }
@@ -5823,10 +5874,32 @@ function openSize(){
     $('dlgSize').dataset.o = o; });
   ['width','pageLines'].forEach(id=>$(id).addEventListener('change', ()=>{ $('paper').value = 'custom'; })); }
 /* ---------- Edición › Formato de exportación ---------- */
-function openFormatDlg(){ $('fmtStyle').value = exportStyle; openDialog($('dlgFormat')); }
+function buildFmtBlocks(){
+  const box = $('fmtBlocks'), on = $('fmtStyle').value==='blocks'; box.hidden = !on; box.innerHTML = ''; if (!on) return;
+  const bs = docBlocks();
+  if (!bs.length){ box.textContent = 'La hoja está vacía.'; return; }
+  bs.forEach((b,k)=>{
+    const c = blockChoice(b), fs = document.createElement('fieldset'), lg = document.createElement('legend');
+    lg.textContent = 'Bloque '+(k+1)+', '+(b.from===b.to ? 'línea '+(b.from+1) : 'líneas '+(b.from+1)+' a '+(b.to+1))+': '+b.preview;
+    const lab = document.createElement('label'); lab.className = 'field'; lab.append('Formato');
+    const sel = document.createElement('select'); sel.dataset.sig = b.sig;
+    ['prose','list','poem','sheet'].forEach(v=>{ const o = document.createElement('option'); o.value = v; o.textContent = BLOCK_NAME[v]; sel.appendChild(o); });
+    sel.value = c.s; lab.appendChild(sel);
+    const el = document.createElement('label'); el.className = 'esp'; const cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = !!c.e; cb.dataset.sig = b.sig;
+    el.append(cb, 'Sangría española');
+    fs.append(lg, lab, el); box.appendChild(fs);
+  });
+}
+function openFormatDlg(){ $('fmtStyle').value = exportStyle; buildFmtBlocks(); openDialog($('dlgFormat')); }
+$('fmtStyle').addEventListener('change', buildFmtBlocks);
 $('dlgFormat').addEventListener('close', ()=>{
   if ($('dlgFormat').returnValue==='ok'){
-    exportStyle = $('fmtStyle').value; save();
+    exportStyle = $('fmtStyle').value;
+    if (exportStyle==='blocks'){
+      const bf = {}; $('fmtBlocks').querySelectorAll('select').forEach(sel=>{ const cb = $('fmtBlocks').querySelector('input[data-sig="'+CSS.escape(sel.dataset.sig)+'"]'); bf[sel.dataset.sig] = {s:sel.value, e:!!(cb && cb.checked)}; });
+      if (JSON.stringify(bf)!==JSON.stringify(doc.blockFmt||{})){ doc.blockFmt = bf; doc.fmtDirty = true; }
+    }
+    save();
     say('Formato de exportación: '+FMT_NAME[exportStyle]+(exportStyle==='sheet' ? '' : ', a '+doc.width+' celdas por línea y '+LINES_PER_PAGE+' líneas por hoja'));
   } else say('Cancelado');
   $('dlgFormat').returnValue=''; backToSheet();
@@ -6633,6 +6706,7 @@ $('dlgRecover').addEventListener('close', ()=>{
     if (!doc.lines.length) doc.lines = [[]];
     doc.lines.forEach((l,i)=>lgSet(l, Array.isArray(d.lg) && Translators[d.lg[i]] ? d.lg[i] : grade));
     doc.fileName = d.fileName || ''; doc.savedSig = d.savedSig || ''; doc.discarded = false; fileHandle = null;
+    doc.blockFmt = d.bf && typeof d.bf==='object' ? d.bf : {}; doc.fmtDirty = !!d.fmtDirty;
     render(); save(); setDocTitle();
     const n = doc.lines.length;
     say('Trabajo recuperado: '+(d.fileName ? d.fileName+', ' : '')+n+(n===1?' línea':' líneas')+'. Todavía no está guardado: guárdalo con Control + G. Estás al final de la línea '+n+'.');
