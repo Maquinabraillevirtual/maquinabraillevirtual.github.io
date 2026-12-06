@@ -461,9 +461,9 @@ dialog input[type="text"]:focus-visible{outline:2px solid var(--accent);outline-
             <ul>
               <li><b>Sin formato:</b> el archivo sale tal como está en la hoja; solo se centran los títulos.</li>
               <li><b>Título centrado y sangría de primera línea:</b> cada párrafo empieza con dos cajetines en blanco, aunque no se hayan dejado, y el texto se acomoda al ancho de la hoja. Un párrafo nuevo empieza donde hay sangría, después de una línea en blanco o tras un punto aparte (una línea que termina en punto y en la que todavía cabía la palabra siguiente).</li>
-              <li><b>Texto numerado:</b> cada elemento que empieza con un número, una letra con paréntesis o un guion va en el margen, y lo que no cabe sigue en la celda 3 (sangría francesa). El texto que no es parte de la lista, como una consigna, sale como párrafo.</li>
+              <li><b>Sangría francesa:</b> para textos numerados, glosarios, vocabularios y bibliografías. Cada entrada empieza en el margen y lo que no cabe sigue en la celda 3. Una entrada nueva empieza en una línea que comienza con un número, una letra con paréntesis o un guion, cuando la línea anterior termina en punto o cuando se pasó de línea antes de llenarla. Una línea que empieza con uno a tres espacios siempre se toma como continuación de la entrada anterior.</li>
               <li><b>Poesía:</b> cada línea de la hoja es un verso que empieza en el margen; lo que no cabe sigue en el quinto cajetín. Las líneas en blanco entre estrofas se conservan. Una línea que empieza con uno a tres espacios se toma como continuación del verso anterior.</li>
-              <li><b>Por bloques:</b> para textos mixtos, como un cuento con un poema o una carta dentro. Un bloque es un grupo de líneas separado de los demás por una línea en blanco. El diálogo muestra cada bloque con su número, sus líneas y su comienzo, y para cada uno se elige el formato (sangría de primera línea, texto numerado, poesía o sin formato) y si lleva <b>sangría española</b>: todo el bloque corrido dos cajetines, como en las citas y las cartas. Combinada con los otros formatos, el párrafo empieza en la celda 5 y sigue en la 3; el elemento numerado empieza en la 3 y sigue en la 5; el verso empieza en la 3 y sigue en la 7. La Máquina propone un formato para cada bloque (texto numerado si hay líneas que empiezan con número, poesía si las líneas se cortan antes del final sin terminar en punto) y solo hay que cambiar lo que no esté bien. Lo elegido se guarda con el trabajo (.mbv).</li>
+              <li><b>Por bloques:</b> para textos mixtos, como un cuento con un poema o una carta dentro. Un bloque es un grupo de líneas separado de los demás por una línea en blanco. El diálogo muestra cada bloque con su número, sus líneas y su comienzo, y para cada uno se elige el formato (sangría de primera línea, sangría francesa, poesía o sin formato) y si lleva <b>sangría española</b>: todo el bloque corrido dos cajetines, como en las citas y las cartas. Combinada con los otros formatos, el párrafo empieza en la celda 5 y sigue en la 3; la entrada con sangría francesa empieza en la 3 y sigue en la 5; el verso empieza en la 3 y sigue en la 7. La Máquina propone un formato para cada bloque (sangría francesa si hay líneas que empiezan con número, poesía si las líneas se cortan antes del final sin terminar en punto) y solo hay que cambiar lo que no esté bien. Lo elegido se guarda con el trabajo (.mbv).</li>
             </ul>
             En todos los formatos los títulos se centran, las palabras partidas con guion se vuelven a unir y los bloques de Matemáticas y Química se dejan como están. Para preparar un archivo para imprimir en A4, cambia antes el tamaño de hoja en Formato › Tamaño de hoja: el texto se acomoda a ese ancho.</li>
           <li>BRF, .bra y .ban guardan los puntos de cada celda, no el texto: conservan tal cual lo escrito en braille integral, estenografía o matemáticas. Al volver a abrirlos se pierde qué signografía tenía cada bloque; para seguir un trabajo, usa Guardar (.pks).</li>
@@ -2024,7 +2024,7 @@ dialog input[type="text"]:focus-visible{outline:2px solid var(--accent);outline-
     <form method="dialog">
       <h2 id="dlgFormatT">Formato de exportación</h2>
       <label class="field">Formato
-        <select id="fmtStyle"><option value="sheet">Sin formato</option><option value="prose">Título centrado y sangría de primera línea</option><option value="list">Texto numerado</option><option value="poem">Poesía</option><option value="blocks">Por bloques</option></select>
+        <select id="fmtStyle"><option value="sheet">Sin formato</option><option value="prose">Título centrado y sangría de primera línea</option><option value="list">Sangría francesa</option><option value="poem">Poesía</option><option value="blocks">Por bloques</option></select>
       </label>
       <div id="fmtBlocks" hidden></div>
       <div class="dlg-btns"><button class="btn" value="cancel">Cancelar</button><button class="btn primary" value="ok">Aceptar</button></div>
@@ -4740,7 +4740,7 @@ const centerTitles = true;
    El usuario escribe normalmente; al exportar (BRF, Unicode, .bra, .ban) el texto se vuelve a acomodar al ancho de la hoja
    (Formato › Tamaño de hoja) con las sangrías del Documento técnico B 3-1 de la ONCE. La hoja no cambia.
    · Texto con título y párrafos: cada párrafo con sangría de dos cajetines (empieza en la celda 3), la haya dejado o no el usuario.
-   · Lista o texto numerado: sangría francesa de dos (el número en el margen; lo que no cabe sigue en la celda 3).
+   · Sangría francesa: cada entrada (numerada o no: listas, glosarios, bibliografías) en el margen; lo que no cabe sigue en la celda 3.
    · Poesía: cada verso en el margen; lo que no cabe sigue en el quinto cajetín (doble sangría francesa).
    Los títulos (cuatro o más celdas en blanco delante) se centran en todos los formatos.
    Los bloques de Matemáticas y Química se dejan como están en la hoja. Las palabras partidas con guion se vuelven a unir. */
@@ -4751,12 +4751,12 @@ const FMT_HELP = {
   list: 'Cada elemento que empieza con un número, una letra con paréntesis o un guion va en el margen, y lo que no cabe sigue en la celda 3. El texto que no es parte de la lista se exporta como párrafos.',
   poem: 'Cada línea de la hoja es un verso: empieza en el margen y, si no cabe, sigue en el quinto cajetín. Las líneas en blanco entre estrofas se conservan. Una línea que empieza con uno a tres espacios se toma como continuación del verso anterior.'
 };
-const FMT_NAME = {sheet:'sin formato', prose:'título centrado y sangría de primera línea', list:'texto numerado', poem:'poesía', blocks:'por bloques'};
+const FMT_NAME = {sheet:'sin formato', prose:'título centrado y sangría de primera línea', list:'sangría francesa', poem:'poesía', blocks:'por bloques'};
 /* ---------- Por bloques ----------
    Un bloque es un grupo de líneas separado por líneas en blanco. A cada bloque se le elige un formato y, si se quiere,
    sangría española (todo el bloque corrido dos cajetines: B 3-1 de la ONCE). La elección se guarda con el trabajo (.mbv),
    unida al comienzo del bloque, así que sobrevive a cambios en otras partes del texto. Si no hay elección, se propone una. */
-const BLOCK_NAME = {prose:'Sangría de primera línea', list:'Texto numerado', poem:'Poesía', sheet:'Sin formato'};
+const BLOCK_NAME = {prose:'Sangría de primera línea', list:'Sangría francesa', poem:'Poesía', sheet:'Sin formato'};
 const FMT_ITEM = /^\s*(\d+[.)º°-]?|[a-zñ]\)|[-•*–])\s/i, FMT_END = /[.!?:…»”")\]]$/;
 const lineLead = l => { let k = 0; while (k<l.length && l[k]===0) k++; return k; };
 const lineEnd = l => { let e = l.length; while (e>0 && l[e-1]===0) e--; return e; };
@@ -4834,14 +4834,18 @@ function formattedLines(style){
       let start;
       if (!cur) start = true;
       else if (st==='poem') start = !(lead>=1);
-      else if (st==='list' && ITEM.test(ink)) start = true;
-      else if (st==='list' && cur.type==='item') start = false;
+      else if (st==='list'){
+        /* sangría francesa: entrada nueva si empieza con número, letra con paréntesis o guion, o si la línea anterior
+           se cortó antes de tiempo (aún cabía la palabra siguiente); la línea con sangría, o la que sigue a una línea llena, continúa */
+        const prev = L[i-1], pe = lineEnd(prev);
+        start = lead===0 && (ITEM.test(ink) || FMT_END.test(inkLine(prev).s.trim()) || pe + 1 + (ws[0] ? ws[0].length : 0) <= SW);
+      }
       else {
         const prev = L[i-1]; let pe = prev.length; while (pe>0 && prev[pe-1]===0) pe--;
         const prevInk = inkLine(prev).s.trim();
         start = lead>=1 || (END.test(prevInk) && pe + 1 + (ws[0] ? ws[0].length : 0) <= SW);
       }
-      if (start){ cur = {type: st==='poem' ? 'verse' : (st==='list' && ITEM.test(ink)) ? 'item' : 'para', esp, words:[]}; units.push(cur); }
+      if (start){ cur = {type: st==='poem' ? 'verse' : st==='list' ? 'item' : 'para', esp, words:[]}; units.push(cur); }
     }
     cur.words.push(...ws);
   }
