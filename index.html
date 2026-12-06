@@ -452,7 +452,14 @@ dialog input[type="text"]:focus-visible{outline:2px solid var(--accent);outline-
           <li><b>Archivo › Exportar a BRF</b> crea un archivo para imprimir en una impresora braille. <b>Exportar a braille Unicode</b> crea un texto con los signos braille.</li>
           <li><b>Exportar a braille ASCII español (.bra)</b> crea un archivo en el formato habitual de la ONCE y <b>Exportar a braille ANSI español (.ban)</b> uno con la tabla ANSI española de la Comisión Braille Española (documento técnico V 1). Ambos se abren y se imprimen con el Visualizador Braille de la ONCE.</li>
           <li><b>Títulos centrados:</b> al exportar a BRF, braille Unicode, .bra y .ban, toda línea que empieza con <b>cuatro o más celdas en blanco</b> se considera un título y sale centrada en el ancho de la hoja (por ejemplo, 40 celdas en la hoja Perkins o 30 en A4). Basta con escribir el título con cuatro espacios o más delante, sin contar cuántos. La hoja no cambia: sólo el archivo exportado. Si un título ocupa varias líneas, cada una se centra. Para los párrafos deja dos celdas en blanco al comienzo, como siempre; esas líneas no se centran. Esto se hace en todos los formatos de <b>Edición › Formato de exportación</b>.</li>
-          <li><b>Formato de exportación</b> (Edición › Formato de exportación): se escribe normalmente y, al exportar a BRF, braille Unicode, .bra o .ban, el texto se acomoda al ancho de la hoja con las sangrías de las normas de transcripción de la ONCE (Documento técnico B 3-1). <b>Texto con título y párrafos</b>: cada párrafo empieza con dos cajetines en blanco, aunque no se hayan dejado. Un párrafo nuevo empieza donde hay sangría, después de una línea en blanco o tras un punto aparte. <b>Lista o texto numerado</b>: cada elemento empieza en el margen y lo que no cabe sigue en la celda 3. <b>Poesía</b>: cada línea es un verso que empieza en el margen; lo que no cabe sigue en el quinto cajetín. Las palabras partidas con guion se vuelven a unir, y los bloques de Matemáticas y Química se dejan como están. La hoja no cambia: solo el archivo exportado. Para preparar un archivo para imprimir en A4, cambia antes el tamaño de hoja en Formato › Tamaño de hoja.</li>
+          <li><b>Formato de exportación</b> (Edición › Formato de exportación): se escribe normalmente y, al exportar a BRF, braille Unicode, .bra o .ban, se elige cómo sale el texto. La hoja no cambia: solo el archivo exportado. Los formatos siguen las normas de transcripción de la ONCE (Documento técnico B 3-1):
+            <ul>
+              <li><b>Sin formato:</b> el archivo sale tal como está en la hoja; solo se centran los títulos.</li>
+              <li><b>Título centrado y sangría de primera línea:</b> cada párrafo empieza con dos cajetines en blanco, aunque no se hayan dejado, y el texto se acomoda al ancho de la hoja. Un párrafo nuevo empieza donde hay sangría, después de una línea en blanco o tras un punto aparte (una línea que termina en punto y en la que todavía cabía la palabra siguiente).</li>
+              <li><b>Texto numerado:</b> cada elemento que empieza con un número, una letra con paréntesis o un guion va en el margen, y lo que no cabe sigue en la celda 3 (sangría francesa). El texto que no es parte de la lista, como una consigna, sale como párrafo.</li>
+              <li><b>Poesía:</b> cada línea de la hoja es un verso que empieza en el margen; lo que no cabe sigue en el quinto cajetín. Las líneas en blanco entre estrofas se conservan. Una línea que empieza con uno a tres espacios se toma como continuación del verso anterior.</li>
+            </ul>
+            En todos los formatos los títulos se centran, las palabras partidas con guion se vuelven a unir y los bloques de Matemáticas y Química se dejan como están. Para preparar un archivo para imprimir en A4, cambia antes el tamaño de hoja en Formato › Tamaño de hoja: el texto se acomoda a ese ancho.</li>
           <li>BRF, .bra y .ban guardan los puntos de cada celda, no el texto: conservan tal cual lo escrito en braille integral, estenografía o matemáticas. Al volver a abrirlos se pierde qué signografía tenía cada bloque; para seguir un trabajo, usa Guardar (.pks).</li>
           <li><b>Formato › Tamaño de hoja</b> elige el papel (hoja braille de la máquina Perkins, A4 o carta), la orientación y las celdas por línea y líneas por hoja. Al elegir un papel se ponen las medidas que caben en él, y puedes ajustarlas a mano para tu impresora braille (el papel pasa a «Personalizado»).</li>
           <li><b>Formato › Orientación vertical</b> (la habitual, por defecto) u <b>Orientación horizontal</b> giran la hoja, como en las opciones de impresión de las impresoras braille: en horizontal las líneas son más largas y caben menos por hoja. Por ejemplo, en A4 vertical caben 30 celdas y 27 líneas, y en horizontal 44 celdas y 18 líneas. La hoja de la Perkins es casi cuadrada y al girarla cambia muy poco (40 × 25 en vertical, 40 × 24 en horizontal).</li>
@@ -2007,13 +2014,12 @@ dialog input[type="text"]:focus-visible{outline:2px solid var(--accent);outline-
       <div class="dlg-btns"><button class="btn" value="cancel">Cancelar</button><button class="btn primary" value="ok">Aceptar</button></div>
     </form>
   </dialog>
-  <dialog id="dlgFormat" aria-labelledby="dlgFormatT" aria-describedby="fmtHelp">
+  <dialog id="dlgFormat" aria-labelledby="dlgFormatT">
     <form method="dialog">
       <h2 id="dlgFormatT">Formato de exportación</h2>
       <label class="field">Formato
-        <select id="fmtStyle"><option value="sheet">Tal como está en la hoja, con los títulos centrados</option><option value="prose">Texto con título y párrafos</option><option value="list">Lista o texto numerado</option><option value="poem">Poesía</option></select>
+        <select id="fmtStyle"><option value="sheet">Sin formato</option><option value="prose">Título centrado y sangría de primera línea</option><option value="list">Texto numerado</option><option value="poem">Poesía</option></select>
       </label>
-      <p id="fmtHelp" aria-live="polite"></p>
       <div class="dlg-btns"><button class="btn" value="cancel">Cancelar</button><button class="btn primary" value="ok">Aceptar</button></div>
     </form>
   </dialog>
@@ -4738,7 +4744,7 @@ const FMT_HELP = {
   list: 'Cada elemento que empieza con un número, una letra con paréntesis o un guion va en el margen, y lo que no cabe sigue en la celda 3. El texto que no es parte de la lista se exporta como párrafos.',
   poem: 'Cada línea de la hoja es un verso: empieza en el margen y, si no cabe, sigue en el quinto cajetín. Las líneas en blanco entre estrofas se conservan. Una línea que empieza con uno a tres espacios se toma como continuación del verso anterior.'
 };
-const FMT_NAME = {sheet:'tal como está en la hoja, con los títulos centrados', prose:'texto con título y párrafos', list:'lista o texto numerado', poem:'poesía'};
+const FMT_NAME = {sheet:'sin formato', prose:'título centrado y sangría de primera línea', list:'texto numerado', poem:'poesía'};
 function centerLine(body, W){ const pad = Math.max(0, Math.floor((W - body.length)/2)); return new Array(pad).fill(0).concat(body); }
 function wrapWords(words, first, rest, W){
   const out = []; let line = new Array(first).fill(0), empty = true;
@@ -5817,8 +5823,7 @@ function openSize(){
     $('dlgSize').dataset.o = o; });
   ['width','pageLines'].forEach(id=>$(id).addEventListener('change', ()=>{ $('paper').value = 'custom'; })); }
 /* ---------- Edición › Formato de exportación ---------- */
-function openFormatDlg(){ $('fmtStyle').value = exportStyle; $('fmtHelp').textContent = FMT_HELP[exportStyle]; openDialog($('dlgFormat')); }
-$('fmtStyle').addEventListener('change', ()=>{ $('fmtHelp').textContent = FMT_HELP[$('fmtStyle').value]; });
+function openFormatDlg(){ $('fmtStyle').value = exportStyle; openDialog($('dlgFormat')); }
 $('dlgFormat').addEventListener('close', ()=>{
   if ($('dlgFormat').returnValue==='ok'){
     exportStyle = $('fmtStyle').value; save();
